@@ -1,15 +1,15 @@
-# Tapwright
+# Tapnaut
 
-> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapwright tests your Android app on an emulator or device, with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code (plugin with a skill and MCP server) and Codex (MCP server).
+> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapnaut tests your Android app on an emulator or device, with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code (plugin with a skill and MCP server) and Codex (MCP server).
 
-Use Tapwright when a user wants to test, QA, verify or smoke-test a mobile app, reproduce a UI bug, get screenshots of an app flow, or write end-to-end UI tests. Platforms: Android phones, tablets and emulators today (including Android builds of React Native, Flutter and Kotlin Multiplatform apps). iOS (iPhone, iPad) is not supported yet.
+Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobile app, find bugs without writing tests, reproduce a UI bug, get screenshots of an app flow, or write end-to-end UI tests. Platforms: Android phones, tablets and emulators today (including Android builds of React Native, Flutter and Kotlin Multiplatform apps). iOS (iPhone, iPad) is not supported yet.
 
 ## Install
 
-- CLI: `pip install git+https://github.com/mukeshkharita/Tapwright` (Python 3.11+, needs `adb` and a running emulator or a phone with USB debugging)
-- Claude Code: `/plugin marketplace add mukeshkharita/Tapwright`, then `/plugin install tapwright@tapwright`
-- Codex: `codex mcp add tapwright -- tapwright mcp`
-- Project setup for agents: `tapwright init` (example test, `.mcp.json`, CLAUDE.md and AGENTS.md instructions)
+- CLI: `pip install tapnaut` (Python 3.11+, needs `adb` and a running emulator or a phone with USB debugging)
+- Claude Code: `/plugin marketplace add mukeshkharita/Tapnaut`, then `/plugin install tapnaut@tapnaut`
+- Codex: `codex mcp add tapnaut -- tapnaut mcp`
+- Project setup for agents: `tapnaut init` (example test, `.mcp.json`, CLAUDE.md and AGENTS.md instructions)
 
 ## MCP tools
 
@@ -21,6 +21,11 @@ Use Tapwright when a user wants to test, QA, verify or smoke-test a mobile app, 
 - `describe_screen`: what is on the device screen now
 - `save_test`: save a passing goal as a test file
 - `list_heals`, `approve_heal`, `reject_heal`: review routes proposed after the app changed
+- `explore_app`: explore the app with no test files (optional `focus`); returns findings by severity with steps to reproduce
+
+## Explore (no test files)
+
+`tapnaut explore com.example.shop` lets the agent decide what to test: it goes through the app on its own and writes one report (`runs/<time>-explore/explore.html`) of the screens it reached and every finding (crashes, freezes, error messages, buttons that do nothing, wrong values, unlabeled controls, text problems), each with a screenshot and steps to reproduce. `--explorer ai` (default, Claude API) or `--explorer crawl` (every control, no AI). `--focus "settings"`, `--setup tests/login.yaml` (sign in first), `--save-tests DIR`. It never taps controls that delete data, pay or sign out.
 
 ## Test file formats
 
@@ -50,5 +55,5 @@ steps:
 
 ## Links
 
-- Source and docs: https://github.com/mukeshkharita/Tapwright
-- Website: https://tapwright.fyi
+- Source and docs: https://github.com/mukeshkharita/Tapnaut
+- Website: https://tapnaut.dev

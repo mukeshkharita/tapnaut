@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tapwright: agentic testing for mobile apps</title>
+<title>Tapnaut: agentic testing for mobile apps</title>
 <meta name="description" content="Write a goal in plain language and an AI agent tests your Android app on an emulator, with a screenshot of every step. Open source. Works in Claude Code, Codex and CI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -137,7 +137,7 @@ ol.steps{list-style:none;margin:0;padding:8px 0;min-height:248px}
 .tabs button{min-height:44px;padding:0 14px;border:0;border-radius:6px 6px 0 0;background:#1b2930;color:#a9b6bd;font:500 14px Inter;cursor:pointer}
 .tabs button[aria-selected=true]{background:#0a1115;color:#fff}
 .tabs .copy{margin-left:auto;border-radius:6px;background:transparent;border:1px solid #2e434d;color:#e9eef1}
-pre{margin:0;background:#0a1115;border-radius:0 8px 8px 8px;padding:18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d5e2e8;min-height:260px}
+pre{margin:0;background:#0a1115;border-radius:0 8px 8px 8px;padding:18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d5e2e8;min-height:260px;overflow-x:auto}
 pre .k{color:#ff7a70}pre .s{color:#8fd0ef}pre .c{color:#6c818b}
 .dev ul{padding-left:1.1em;color:#c7d3d9}.dev li{margin-bottom:6px}
 @media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
@@ -217,9 +217,9 @@ footer a:hover{color:var(--ink)}
 
 <header>
 <nav aria-label="Main">
-  <a class="logo" href="#top"><i aria-hidden="true"></i>Tapwright</a>
+  <a class="logo" href="#top"><i aria-hidden="true"></i>Tapnaut</a>
   <div class="links">
-    <a href="#how">How it works</a><a href="#agents">AI agents</a><a href="#formats">Test files</a><a href="#demo">Real run</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="#agents">AI agents</a><a href="#formats">Test files</a><a href="#explore">Explore</a><a href="#demo">Real run</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
   </div>
   <a class="btn" href="#install">Install</a>
 </nav>
@@ -231,7 +231,7 @@ footer a:hover{color:var(--ink)}
   <div>
     <span class="tab">Open source · Android today, iOS next</span>
     <h1>Describe the journey. An agent tests your app.</h1>
-    <p class="lead">Write what a user is trying to do in plain language. Tapwright's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
+    <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
     <div class="cta"><a class="btn" href="#install">Install</a><a class="btn alt" href="#demo">See a real run</a></div>
     <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span></div>
   </div>
@@ -259,23 +259,23 @@ footer a:hover{color:var(--ink)}
     </div>
 
     <div class="log" aria-live="polite">
-      <div class="lhead"><strong>checkout-smoke</strong><span>Sample shop · tapwright demo --bug</span></div>
+      <div class="lhead"><strong>checkout-smoke</strong><span>Sample shop · tapnaut demo --bug</span></div>
       <div class="goal"><b>Goal:</b> Add a classic tee in size M to the cart and check that the total includes shipping.</div>
       <ol class="steps" id="steps"></ol>
       <div class="lfoot"><button type="button" id="replay">Replay run</button><button type="button" id="pause">Pause</button></div>
     </div>
   </div>
 </div>
-<div class="wrap"><p class="note">An illustration of the built-in sample shop, which has a planted cart-total bug. Run <code>tapwright demo --bug</code> to watch the agent find it yourself.</p></div>
+<div class="wrap"><p class="note">An illustration of the built-in sample shop, which has a planted cart-total bug. Run <code>tapnaut demo --bug</code> to watch the agent find it yourself.</p></div>
 </section>
 
 <section class="band" id="how">
 <div class="wrap">
   <h2>From a sentence to a tested build</h2>
-  <p class="lead">No selectors and no recorded scripts. The agent works out the taps; Tapwright's own code decides pass or fail.</p>
+  <p class="lead">No selectors and no recorded scripts. The agent works out the taps; Tapnaut's own code decides pass or fail.</p>
   <div class="how">
     <div><b>1</b><h3>Write the goal</h3><p>"Sign in, add a tee in size M to the cart and open the cart." Add the checks that matter, such as "the total includes shipping".</p></div>
-    <div><b>2</b><h3>The agent reads the screen</h3><p>Each step, Tapwright reads every button and label on the device, takes a screenshot, and the AI picks one action: tap, type, scroll, go back or check.</p></div>
+    <div><b>2</b><h3>The agent reads the screen</h3><p>Each step, Tapnaut reads every button and label on the device, takes a screenshot, and the AI picks one action: tap, type, scroll, go back or check.</p></div>
     <div><b>3</b><h3>Code verifies the result</h3><p>Checks are decided by reading the screen, not by the AI's opinion. App crashes are caught from the device's crash log.</p></div>
     <div><b>4</b><h3>You get proof</h3><p>An HTML report with a screenshot and the screen contents for every step, a video of the run, and JUnit XML for your CI.</p></div>
   </div>
@@ -286,12 +286,12 @@ footer a:hover{color:var(--ink)}
 <div class="wrap igrid">
   <div>
     <h2>Install</h2>
-    <p>Tapwright needs Python 3.11 or later and Android platform tools (<code>adb</code>) with an emulator running or a phone with USB debugging on.</p>
+    <p>Tapnaut needs Python 3.11 or later and Android platform tools (<code>adb</code>) with an emulator running or a phone with USB debugging on.</p>
     <p>AI goals use the Claude API with your own key. Scripted tests need no key at all.</p>
     <ol>
       <li>Install the CLI.</li>
       <li>Add it to your coding agent, or run it from the terminal and CI.</li>
-      <li>Ask your agent to test the app, or run <code>tapwright run tests/</code>.</li>
+      <li>Ask your agent to test the app, or run <code>tapnaut run tests/</code>.</li>
     </ol>
   </div>
   <div>
@@ -313,7 +313,7 @@ footer a:hover{color:var(--ink)}
   <div class="loop">
     <div><b>1 · Change</b>The agent edits a screen or a flow.</div>
     <div><b>2 · Build</b>It builds the APK and installs it on the emulator.</div>
-    <div><b>3 · Test</b>It runs your Tapwright tests through the MCP server.</div>
+    <div><b>3 · Test</b>It runs your Tapnaut tests through the MCP server.</div>
     <div><b>4 · Read</b>It gets the failing step, the reason and the screen.</div>
     <div><b>5 · Fix</b>It fixes the code and runs the tests again.</div>
   </div>
@@ -339,10 +339,27 @@ footer a:hover{color:var(--ink)}
 </div>
 </section>
 
+<section class="band" id="explore">
+<div class="wrap">
+  <h2>No tests yet? Let it explore.</h2>
+  <p class="lead">Give Tapnaut just the app. The agent goes through it on its own, decides what to try on each screen, and hands you one report of what it found, each problem with a screenshot and the steps to reproduce it.</p>
+  <div class="fmt">
+    <div>
+      <div class="fh"><span class="pill">AI explorer</span><h3>It decides what to test</h3><p>Like an experienced tester on a time budget: every menu, button and form, plus the inputs people get wrong (empty, wrong format, very long, emoji). It judges what looks wrong: error messages, wrong totals, content that doesn't match, cut-off text.</p>
+      <p><span class="pill free">Crawler · no AI</span> Or try every control for free. Either way, Tapnaut's own code catches crashes, freezes, buttons that do nothing and controls a screen reader can't name.</p>
+      <p>It never taps anything that deletes data, pays or signs out. Narrow it with a focus, sign in first with a setup test, and save the routes it found as tests.</p></div>
+    </div>
+    <div>
+      <pre id="explore-code"></pre>
+    </div>
+  </div>
+</div>
+</section>
+
 <section class="band demo" id="demo">
 <div class="wrap">
   <h2>A real run: Wikipedia on Android</h2>
-  <p class="lead">The open-source Wikipedia app, downloaded from F-Droid and tested on an Android 14 emulator in GitHub Actions. These are the screenshots Tapwright took at each step.</p>
+  <p class="lead">The open-source Wikipedia app, downloaded from F-Droid and tested on an Android 14 emulator in GitHub Actions. These are the screenshots Tapnaut took at each step.</p>
   <div class="gal" id="gal"></div>
   <p class="note" id="galnote"></p>
 </div>
@@ -420,21 +437,22 @@ footer a:hover{color:var(--ink)}
 <footer class="band">
 <div class="wrap">
   <div class="fgrid">
-    <div><a class="logo" href="#top"><i aria-hidden="true"></i>Tapwright</a><p style="margin-top:10px">Agentic testing for mobile apps.</p></div>
+    <div><a class="logo" href="#top"><i aria-hidden="true"></i>Tapnaut</a><p style="margin-top:10px">Agentic testing for mobile apps.</p></div>
     <div><h4>Product</h4><a href="#how">How it works</a><a href="#demo">Real run</a><a href="#pricing">Pricing</a></div>
     <div><h4>Developers</h4><a href="#install">Install</a><a href="#agents">Claude Code and Codex</a><a href="#formats">Test files</a><a href="llms.txt">llms.txt</a></div>
     <div><h4>Company</h4><a href="#access">Waitlist</a><a href="#faq">FAQ</a></div>
   </div>
-  <div class="legal"><span>© 2026 Tapwright</span><span>tapwright.fyi</span></div>
+  <div class="legal"><span>© 2026 Tapnaut</span><span>tapnaut.dev</span></div>
 </div>
 </footer>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REPO = 'https://github.com/mukeshkharita/Tapwright';
+const REPO = 'https://github.com/mukeshkharita/Tapnaut';
+const PIP = 'pip install tapnaut';
 
-/* ---------- hero: illustration of `tapwright demo --bug` ---------- */
+/* ---------- hero: illustration of `tapnaut demo --bug` ---------- */
 const run = [
   {t:'t-search', s:'ok', m:'Read the home screen', d:'4 elements: title, cart, search, product'},
   {t:'t-prod', s:'ok', m:'Tapped "Classic tee"', d:'Product page opened'},
@@ -475,35 +493,35 @@ if(still){ showAll(); } else { tick(); }
 const C = s => `<span class="c">${s}</span>`, K = s => `<span class="k">${s}</span>`, S = s => `<span class="s">${s}</span>`;
 const install = [
 `${C('# 1. Install the CLI (Python 3.11+)')}
-pip install git+${REPO}
+${PIP}
 
 ${C('# 2. In Claude Code: add the plugin (MCP server, skill, /mobile-test)')}
-/plugin marketplace add mukeshkharita/Tapwright
-/plugin install tapwright@tapwright
+/plugin marketplace add mukeshkharita/Tapnaut
+/plugin install tapnaut@tapnaut
 
 ${C('# 3. In your app repo: example test + agent instructions')}
-tapwright init
+tapnaut init
 
 ${C('# Then just ask: "test the checkout flow and show me the screenshots"')}`,
 `${C('# 1. Install the CLI (Python 3.11+)')}
-pip install git+${REPO}
+${PIP}
 
 ${C('# 2. Register the MCP server with Codex')}
-codex mcp add tapwright -- tapwright mcp
+codex mcp add tapnaut -- tapnaut mcp
 
 ${C('# 3. In your app repo: example test + AGENTS.md instructions')}
-tapwright init --no-claude
+tapnaut init --no-claude
 
 ${C('# Then ask Codex to test the app after its changes')}`,
 `${C('# Install')}
-pip install git+${REPO}
+${PIP}
 
 ${C('# Try it with no device: a built-in sample shop with a bug')}
-tapwright demo --bug
+tapnaut demo --bug
 
 ${C('# On an emulator or phone')}
-tapwright devices
-tapwright run tests/ --app-file app-debug.apk --junit results/junit.xml
+tapnaut devices
+tapnaut run tests/ --app-file app-debug.apk --junit results/junit.xml
 ${C('# report: runs/<time>-<test>/report.html')}`
 ];
 const ci = [
@@ -514,17 +532,17 @@ const ci = [
     ${K('arch:')} ${S('x86_64')}
     ${K('script:')} ${S('|')}
       ${S('adb install -r -g app-debug.apk')}
-      ${S('tapwright run tests/ --junit runs/junit.xml')}
+      ${S('tapnaut run tests/ --junit runs/junit.xml')}
   ${K('env:')}
     ${C('# only needed for AI goals; scripted steps need no key')}
     ${K('ANTHROPIC_API_KEY:')} ${S('${{ secrets.ANTHROPIC_API_KEY }}')}
 - ${K('uses:')} ${S('actions/upload-artifact@v4')}
   ${K('with:')} { ${K('name:')} ${S('reports')}, ${K('path:')} ${S('runs/')} }`,
-`tapwright run tests/                 ${C('# AI goals and scripted steps')}
-tapwright run tests/ --no-replay     ${C('# ignore saved routes')}
-tapwright heal list                  ${C('# routes the AI proposed after app changes')}
-tapwright heal approve checkout      ${C('# accept one')}
-tapwright mcp                        ${C('# MCP server for coding agents')}`
+`tapnaut run tests/                 ${C('# AI goals and scripted steps')}
+tapnaut run tests/ --no-replay     ${C('# ignore saved routes')}
+tapnaut heal list                  ${C('# routes the AI proposed after app changes')}
+tapnaut heal approve checkout      ${C('# accept one')}
+tapnaut mcp                        ${C('# MCP server for coding agents')}`
 ];
 const fmtAi = `${K('name:')} ${S('checkout')}
 ${K('app:')} ${S('com.example.shop')}
@@ -544,6 +562,22 @@ ${K('steps:')}
   - ${K('tap:')} ${S('Taj Mahal')}
   - ${K('check:')} ${S('Taj Mahal')}       ${C('# must be on screen')}`;
 $('fmt-ai').innerHTML = fmtAi; $('fmt-steps').innerHTML = fmtSteps;
+$('explore-code').innerHTML = `${C('# The agent explores the whole app')}
+tapnaut explore com.example.shop
+
+${C('# Concentrate on one area, signed in first')}
+tapnaut explore com.example.shop --setup tests/login.yaml \\
+  --focus ${S('"profile and settings"')}
+
+${C('# No AI, free: try every control (the built-in sample shop)')}
+tapnaut explore com.example.shop --explorer crawl \\
+  --fake --fake-bug
+${C('1 critical, 2 major, 1 minor; 5 screens reached in 28 steps.')}
+${C('  CRITICAL The app crashed after: Tapped Size guide')}
+${C('  MAJOR    Tapping "Save for later" does nothing')}
+${C('  MAJOR    Tapping "share" does nothing')}
+${C('  MINOR    1 control without a label')}
+${C('report: runs/&lt;time&gt;-explore/explore.html')}`;
 const groups = {i:[install,'icode'], c:[ci,'ccode']};
 function show(g, n){
   const [arr, id] = groups[g];
@@ -567,7 +601,8 @@ const tools = [
   ['get_report','Every step, with its screenshot'],
   ['describe_screen','What is on the device right now'],
   ['save_test','Keep a passing flow as a test file'],
-  ['list_heals','Routes proposed after the app changed']
+  ['list_heals','Routes proposed after the app changed'],
+  ['explore_app','Explore the app with no tests and report what it found']
 ];
 $('tools').innerHTML = tools.map(([n,d]) => `<div><code>${n}</code>${d}</div>`).join('');
 
@@ -591,14 +626,14 @@ const feats = [
   ['list','Scripted steps, no AI','List taps by the text on screen. Free to run, no API key, same reports. Each step waits for its target to appear.'],
   ['heal','Saved routes with approval','A passing AI run is saved and replayed without AI. When the app changes, the agent finds a new route and you approve it before it is kept.'],
   ['cam','A screenshot of every step','HTML report with the screenshot and screen contents of each step, a video of the run, JSON and JUnit XML.'],
-  ['bug','Crash detection','Crashes and "not responding" errors of your app are read from the device and fail the test, with the log attached.'],
+  ['bug','Explore with no tests','The agent decides what to try and reports what it found: crashes, freezes, dead buttons, wrong values, unlabeled controls, each with steps to reproduce.'],
   ['lock','Secrets stay secret','Passwords come from environment variables. The AI only sees placeholders, values are typed by the runner and removed from reports.']
 ];
 $('feat').innerHTML = feats.map(([k,h,p]) => `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
 
 /* ---------- pricing ---------- */
 const plans = [
-  ['Open source','$0','Everything that runs on your machines',['CLI, MCP server, Claude Code and Codex plugins','AI goals with your own Claude API key','Scripted steps with no AI cost','Your emulators, phones and CI'],true,'Install','#install'],
+  ['Open source','$0','Everything that runs on your machines',['CLI, MCP server, Claude Code and Codex plugins','AI goals and exploring with your own Claude API key','Scripted steps and crawling with no AI cost','Your emulators, phones and CI'],true,'Install','#install'],
   ['Cloud','Soon','We run the devices for you',['Hosted Android emulators','Dashboard, history and screenshots','Team accounts and approvals','AI usage included'],false,'Join the waitlist','#access'],
   ['Enterprise','Custom','For large apps and regulated teams',['Run in your own cloud','Real devices and, later, iOS','SSO and audit logs','Support from the team'],false,'Talk to us','#access']
 ];
@@ -606,11 +641,12 @@ $('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?
 
 /* ---------- faq ---------- */
 const faqs = [
-  ['Does it work on iPhone and iPad?','Not yet. Tapwright runs on Android phones, tablets and emulators today. iOS support is the next big piece of work. If your app is React Native, Flutter or Kotlin Multiplatform, you can test its Android build now.'],
-  ['Do I need to change my app?','No. Tapwright drives the app through Android\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
+  ['Does it work on iPhone and iPad?','Not yet. Tapnaut runs on Android phones, tablets and emulators today. iOS support is the next big piece of work. If your app is React Native, Flutter or Kotlin Multiplatform, you can test its Android build now.'],
+  ['Do I have to write tests first?','No. Run <code>tapnaut explore</code> with your app\'s package name and the agent explores it on its own, then reports what it found with steps to reproduce. Save the routes it found as tests when you want them in CI.'],
+  ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
   ['What does the AI cost?','AI goals call the Claude API with your key, roughly 10 to 25 requests for a first run. Once a run passes, its route is replayed without AI. Scripted steps never call the AI.'],
-  ['How do you stop flaky results?','The AI chooses actions, but pass and fail are decided by Tapwright\'s code reading the screen. Each step waits for the app to settle, and a changed route is only kept after you approve it.'],
-  ['Can Claude Code or Codex use it without me asking?','Yes, once installed. The plugin\'s skill and the instructions from tapwright init tell the agent to run your tests after it changes the app, and to show you the failing step and screenshots.'],
+  ['How do you stop flaky results?','The AI chooses actions, but pass and fail are decided by Tapnaut\'s code reading the screen. Each step waits for the app to settle, and a changed route is only kept after you approve it.'],
+  ['Can Claude Code or Codex use it without me asking?','Yes, once installed. The plugin\'s skill and the instructions from tapnaut init tell the agent to run your tests after it changes the app, and to show you the failing step and screenshots.'],
   ['Where do my app and data go?','Nowhere new. Everything runs on your machine or your CI. Only the screen contents of each step go to the Claude API, and only for AI goals; secret values never do.']
 ];
 $('faqs').innerHTML = faqs.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
