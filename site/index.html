@@ -17,6 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:dark;
@@ -33,6 +34,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
   radial-gradient(1px 1px at 283px 67px,#fff,transparent),radial-gradient(1px 1px at 173px 271px,#fff,transparent);
   background-size:340px 300px}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.08;margin:0 0 .5em}
+/* light theme: same layout and accents, light surfaces */
+:root[data-theme=light]{color-scheme:light;--bg:#f6f7fc;--ink:#141834;--mute:#535c7e;--acc:#6847f5;--acc2:#0e7490;--red:#d42a3c;
+--slate:#0e7490;--pale:rgb(232 235 248 / .75);--rule:#d9deee;--card:#ffffff;--ok:#15803d}
+:root[data-theme=light] body::before{opacity:0}
+.theme{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.theme:hover{border-color:var(--acc2)}
+.theme svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.theme .moon{display:none}:root[data-theme=light] .theme .sun{display:none}:root[data-theme=light] .theme .moon{display:block}
+:root[data-theme=light] .tab{color:var(--acc)}
+:root[data-theme=light] .links a:hover{background:rgb(20 24 52 / .06)}
+:root[data-theme=light] .btn.alt{background:#fff}
+:root[data-theme=light] footer{background:#eceff9}
+:root[data-theme=light] .dev,:root[data-theme=light] .inst{background:#0f1530;border-color:#0f1530}
+:root[data-theme=light] .hero{background:radial-gradient(55% 70% at 80% 30%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),radial-gradient(45% 60% at 5% 95%,color-mix(in srgb,var(--acc2) 10%,transparent),transparent 70%)}
+:root[data-theme=light] .log{box-shadow:0 20px 40px -24px rgb(40 40 90 / .35)}
 .gtext,.how b,.plan .p{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:21px;line-height:1.2}
 p{margin:0 0 1em;max-width:62ch}
@@ -69,7 +85,7 @@ nav.open .menu span::before{transform:translateY(6px) rotate(45deg)}
 nav.open .menu span::after{transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:1000px){
   .menu{display:inline-flex}
-  nav .btn{margin-left:auto}
+  nav .theme{margin-left:auto}
   .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;
     background:var(--bg);border-bottom:1px solid var(--rule);padding:6px max(5vw,16px) 14px;box-shadow:0 12px 24px rgb(0 0 0 / .08)}
   nav.open .links{display:flex}
@@ -267,6 +283,7 @@ footer a:hover{color:var(--ink)}
     <span class="sep" aria-hidden="true"></span>
     <a href="docs/">Docs</a><a href="https://github.com/mukeshkharita/tapnaut-examples">Examples</a>
   </div>
+  <button class="theme" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
   <a class="btn" href="#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav>

@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CI · Tapnaut</title>
+<script src="../theme.js"></script>
 <link rel="stylesheet" href="../fonts/fonts.css">
+<meta name="theme-color" content="#0b1020">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="description" content="Tapnaut documentation: CI">
 <style>
@@ -28,7 +30,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .top.open .menu span{background:transparent} .top.open .menu span::before{transform:translateY(6px) rotate(45deg)}
 .top.open .menu span::after{transform:translateY(-6px) rotate(-45deg)}
 @media(max-width:900px){
-  .menu{display:inline-flex} .btn{margin-left:auto}
+  .menu{display:inline-flex} .theme{margin-left:auto}
   .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:6px max(5vw,16px) 14px}
   .top.open .links{display:flex}
   .links a{padding:13px 4px;border-bottom:1px solid var(--rule);border-radius:0} .links a[aria-current]{box-shadow:none;color:var(--slate)}
@@ -40,6 +42,15 @@ details.pages summary::after{content:" ▾";color:var(--mute)} details.pages[ope
 .side a.on{color:var(--ink);font-weight:600}
 main h1,main h2,main h3,header b{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 main a{color:var(--slate)}
+/* light theme: same layout and accents, light surfaces */
+:root[data-theme=light]{color-scheme:light;--bg:#f6f7fc;--ink:#141834;--mute:#535c7e;--acc:#6847f5;--acc2:#0e7490;--red:#d42a3c;
+--slate:#0e7490;--pale:rgb(232 235 248 / .75);--rule:#d9deee;--card:#ffffff;--ok:#15803d}
+:root[data-theme=light] body::before{opacity:0}
+.theme{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.theme:hover{border-color:var(--acc2)}
+.theme svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.theme .moon{display:none}:root[data-theme=light] .theme .sun{display:none}:root[data-theme=light] .theme .moon{display:block}
+:root[data-theme=light] .links a:hover{background:rgb(20 24 52 / .06)}
 pre{background:#060a18;border:1px solid var(--rule);color:#dbe2f5;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
 code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
 :not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
@@ -55,6 +66,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
     <a href="https://github.com/mukeshkharita/tapnaut-examples">Examples</a><a href="https://pypi.org/project/tapnaut/">PyPI</a>
     <a href="../privacy.html">Privacy</a>
   </div>
+  <button class="theme" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>

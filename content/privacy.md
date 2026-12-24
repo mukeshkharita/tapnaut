@@ -10,7 +10,8 @@ page says exactly what happens to data, so you can check it against the source c
 - **Hosting:** the site is served by GitHub Pages. GitHub receives your IP address and browser
   details when you load a page, as any web host does, and handles them under the
   [GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
-- **No cookies, no analytics, no tracking.** The pages store nothing in your browser.
+- **No cookies, no analytics, no tracking.** The only thing the pages store in your browser is your
+  choice of dark or light theme, if you make one (in local storage, never sent anywhere).
 - **Nothing from other sites.** Fonts and images are served from this site, so your browser
   doesn't contact anyone else while you read it.
 - **No forms.** The site doesn't ask for or collect anything you type.
