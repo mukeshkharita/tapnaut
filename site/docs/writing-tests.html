@@ -5,21 +5,20 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="description" content="Tapnaut documentation: Writing tests">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
---mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
---slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+:root{color-scheme:dark;--bg:#0b1020;--ink:#e8ecf8;--mute:#9aa5c4;--rule:#252e52;--pale:#141c3a;
+--slate:#22d3ee;--acc:#7c5cff;--red:#ff5c6c;--grad:linear-gradient(120deg,#7c5cff,#22d3ee)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .top{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font:600 21px "Source Serif 4",Georgia,serif;text-decoration:none;color:var(--ink)}
-.logo i{width:30px;height:30px;border-radius:7px;background:var(--red);position:relative}
+.logo{display:flex;align-items:center;gap:10px;font:700 21px Inter,system-ui,sans-serif;text-decoration:none;color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--grad);position:relative}
 .logo i::after{content:"";position:absolute;inset:8px;border:3px solid #fff;border-radius:50%}
 .links{display:flex;align-items:center;gap:2px;margin-left:auto}
 .links a{padding:10px 11px;text-decoration:none;color:var(--mute);font-weight:500;white-space:nowrap;border-radius:6px}
 .links a:hover{color:var(--ink);background:var(--pale)}
-.links a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--red);border-radius:0}
-.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:6px;font-weight:600;text-decoration:none;background:var(--red);color:#fff}
+.links a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--slate);border-radius:0}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:6px;font-weight:600;text-decoration:none;background:var(--grad);color:#fff}
 .skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px}
 .skip:focus{left:12px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
@@ -32,16 +31,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   .menu{display:inline-flex} .btn{margin-left:auto}
   .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:6px max(5vw,16px) 14px}
   .top.open .links{display:flex}
-  .links a{padding:13px 4px;border-bottom:1px solid var(--rule);border-radius:0} .links a[aria-current]{box-shadow:none;color:var(--red)}
+  .links a{padding:13px 4px;border-bottom:1px solid var(--rule);border-radius:0} .links a[aria-current]{box-shadow:none;color:var(--slate)}
 }
 details.pages summary{display:none;cursor:pointer;font-weight:600;padding:6px 0;list-style:none}
 details.pages summary::after{content:" ▾";color:var(--mute)} details.pages[open] summary::after{content:" ▴"}
 .wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
 .side a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
 .side a.on{color:var(--ink);font-weight:600}
-main h1,main h2,main h3,header b{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}
+main h1,main h2,main h3,header b{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 main a{color:var(--slate)}
-pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+pre{background:#060a18;border:1px solid var(--rule);color:#dbe2f5;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
 code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
 :not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
 table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
