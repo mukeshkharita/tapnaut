@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPhone and iPad · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: iPhone and iPad">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html" class=on>iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="iphone-and-ipad-simulators">iPhone and iPad (simulators)</h1>
+<p>Tapnaut tests iOS apps on the iPhone and iPad simulators that come with Xcode, on a Mac. The same
+test files work: scripted steps, AI goals and <code>tapnaut explore</code>.</p>
+<p>Real iPhones aren't supported yet (they need code signing set up for the test runner).</p>
+<h2 id="set-up-once">Set up once</h2>
+<ol>
+<li>A Mac with <strong>Xcode</strong> from the App Store. Open it once to finish installing, then
+   <code>xcode-select --install</code>.</li>
+<li><code>pip install tapnaut</code></li>
+<li><code>tapnaut ios setup</code>: downloads WebDriverAgent (an open-source test runner by the Appium team,
+   pinned to a known version) and builds it for simulators. It takes a few minutes, once; it is
+   kept in <code>~/.tapnaut/wda</code>.</li>
+<li>Boot a simulator: <code>open -a Simulator</code>, or <code>xcrun simctl boot "iPhone 16"</code>.</li>
+</ol>
+<p><code>tapnaut devices</code> lists Android devices and booted simulators with their UDIDs.</p>
+<h2 id="build-your-app-for-the-simulator">Build your app for the simulator</h2>
+<p>Simulators run <code>.app</code> builds made for the simulator (not <code>.ipa</code> files):</p>
+<pre><code class="language-bash">xcodebuild -scheme YourApp -sdk iphonesimulator -configuration Debug -derivedDataPath build
+# the app: build/Build/Products/Debug-iphonesimulator/YourApp.app
+</code></pre>
+<p>React Native: <code>npx react-native run-ios</code> builds and installs it. Flutter: <code>flutter build ios --simulator</code>.</p>
+<h2 id="run">Run</h2>
+<pre><code class="language-bash">tapnaut run tests/ --platform ios --app-file build/Build/Products/Debug-iphonesimulator/YourApp.app
+tapnaut explore com.example.yourapp --platform ios
+</code></pre>
+<p><code>app:</code> in a test is the app's <strong>bundle ID</strong> (e.g. <code>com.example.yourapp</code>). The first run starts
+WebDriverAgent on the simulator, which takes up to a minute; later steps are fast.</p>
+<p>With several booted simulators, name them: <code>--device &lt;UDID&gt;</code>, or for tests with phones
+<code>--device alice=&lt;UDID&gt; --device bob=&lt;UDID&gt;</code>. Each gets its own WebDriverAgent port.</p>
+<h2 id="how-ios-differs">How iOS differs</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Android</th>
+<th>iOS simulator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App id</td>
+<td>package name</td>
+<td>bundle ID</td>
+</tr>
+<tr>
+<td><code>id:</code> targets</td>
+<td>resource id</td>
+<td><code>accessibilityIdentifier</code></td>
+</tr>
+<tr>
+<td><code>back: true</code></td>
+<td>the Back button</td>
+<td>the navigation bar's back button, else the swipe-from-the-left-edge gesture</td>
+</tr>
+<tr>
+<td><code>hide_keyboard: true</code></td>
+<td>Back while the keyboard is open</td>
+<td>the keyboard's dismiss, else Return</td>
+</tr>
+<tr>
+<td>Reset before each test</td>
+<td><code>pm clear</code></td>
+<td>the app's data folders are emptied (Documents, Library, tmp)</td>
+</tr>
+<tr>
+<td><code>grant_permissions: true</code></td>
+<td>every runtime permission</td>
+<td>photos, contacts, location, camera, microphone... (<code>simctl privacy</code>); <strong>not notifications</strong>: list <code>Allow</code> under <code>dismiss:</code></td>
+</tr>
+<tr>
+<td>Crashes</td>
+<td>the device's crash log</td>
+<td>the simulator's crash reports (<code>~/Library/Logs/DiagnosticReports</code>)</td>
+</tr>
+<tr>
+<td>Video</td>
+<td><code>screenrecord</code></td>
+<td><code>simctl io recordVideo</code></td>
+</tr>
+</tbody>
+</table>
+<p>Labels come from accessibility, as on Android: SwiftUI <code>Text</code> and <code>Button</code> titles, and
+<code>.accessibilityLabel(...)</code> / <code>.accessibilityIdentifier(...)</code>. Give icon-only buttons a label: screen
+readers need it too, and <code>tapnaut explore</code> reports controls without one.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xcrun not found</code></td>
+<td>Install Xcode and run <code>xcode-select --install</code></td>
+</tr>
+<tr>
+<td><code>WebDriverAgent isn't set up yet</code></td>
+<td><code>tapnaut ios setup</code></td>
+</tr>
+<tr>
+<td><code>WebDriverAgent didn't start</code></td>
+<td>Open the log it names (<code>~/.tapnaut/wda/wda-&lt;UDID&gt;.log</code>). After an Xcode update, run <code>tapnaut ios setup</code> again</td>
+</tr>
+<tr>
+<td><code>No iOS simulator is booted</code></td>
+<td><code>open -a Simulator</code></td>
+</tr>
+<tr>
+<td><code>isn't installed on the simulator</code></td>
+<td>Pass <code>--app-file YourApp.app</code>, or install it with <code>xcrun simctl install booted YourApp.app</code></td>
+</tr>
+<tr>
+<td>A system alert ("Allow ... to send you notifications?") blocks a step</td>
+<td>Add its button to <code>dismiss:</code>, e.g. <code>dismiss: [Allow]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Advanced: <code>TAPNAUT_WDA_URL</code> points Tapnaut at a WebDriverAgent you started yourself;
+<code>TAPNAUT_WDA_PORT</code> changes the first port (default 8100).</p></main></div>
+</body></html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Command line · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Command line">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html" class=on>Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="command-line">Command line</h1>
+<pre><code>tapnaut run TARGET      run test files on a device
+tapnaut devices         list connected Android devices
+tapnaut explore APP     let the agent explore the app and report what it finds (no test files)
+tapnaut demo            try the AI agent on a built-in sample app (no device)
+tapnaut ios setup       iOS: build the simulator helper once (on a Mac)
+tapnaut heal ACTION     review paths the AI changed after a replay stopped working
+tapnaut init [DIR]      set up a project: example test, MCP config, agent instructions
+tapnaut mcp             start the MCP server for coding agents
+tapnaut --version
+</code></pre>
+<h2 id="tapnaut-run-target"><code>tapnaut run TARGET</code></h2>
+<p><code>TARGET</code> is a test <code>.yaml</code> file or a folder of them.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--platform</code></td>
+<td><code>android</code></td>
+<td><code>android</code>, or <code>ios</code> for iPhone/iPad simulators on a Mac (<a href="ios.html">iOS</a>)</td>
+</tr>
+<tr>
+<td><code>--device SERIAL</code></td>
+<td>first connected</td>
+<td>adb serial of the device or emulator, or a simulator's UDID</td>
+</tr>
+<tr>
+<td><code>--app-file APK</code></td>
+<td></td>
+<td>Install this <code>.apk</code> first (with all runtime permissions granted)</td>
+</tr>
+<tr>
+<td><code>--junit PATH</code></td>
+<td></td>
+<td>Also write JUnit XML results, for CI</td>
+</tr>
+<tr>
+<td><code>--out DIR</code></td>
+<td><code>runs/</code></td>
+<td>Folder for reports</td>
+</tr>
+<tr>
+<td><code>--video</code></td>
+<td><code>on-failure</code></td>
+<td>Record the screen; keep the video of failed tests only (<code>on-failure</code>), of every test (<code>always</code>), or don't record (<code>off</code>)</td>
+</tr>
+<tr>
+<td><code>--no-video</code></td>
+<td></td>
+<td>Same as <code>--video off</code></td>
+</tr>
+<tr>
+<td><code>--no-replay</code></td>
+<td></td>
+<td>AI tests: always use the AI; don't replay or save paths</td>
+</tr>
+<tr>
+<td><code>--paths DIR</code></td>
+<td><code>.tapnaut/paths</code></td>
+<td>Folder of saved paths</td>
+</tr>
+<tr>
+<td><code>--model MODEL</code></td>
+<td><code>claude-opus-5-5</code></td>
+<td>AI tests: Claude model</td>
+</tr>
+<tr>
+<td><code>--effort LEVEL</code></td>
+<td><code>medium</code></td>
+<td>AI tests: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code></td>
+</tr>
+<tr>
+<td><code>--no-screenshots</code></td>
+<td></td>
+<td>AI tests: send only the element list, never images</td>
+</tr>
+<tr>
+<td><code>--fake</code></td>
+<td></td>
+<td>Use the built-in sample shop app instead of a device</td>
+</tr>
+<tr>
+<td><code>--fake-bug</code></td>
+<td></td>
+<td>With <code>--fake</code>: the sample app's cart total leaves out shipping</td>
+</tr>
+</tbody>
+</table>
+<p>Exit codes:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>In CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>All tests passed</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>The app failed: a check failed, a target never appeared, the app crashed or froze</td>
+<td>"the app is broken"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The run failed: no device, bad test file, API error, step limit</td>
+<td>"the test setup is broken"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tapnaut-explore-app"><code>tapnaut explore APP</code></h2>
+<p>The agent goes through the app on its own and writes <code>explore.html</code>: screens reached and every
+finding with steps to reproduce. Options (<code>--explorer ai|crawl</code>, <code>--focus</code>, <code>--max-steps</code>, <code>--minutes</code>,
+<code>--setup</code>, <code>--secret</code>, <code>--avoid</code>, <code>--allow</code>, <code>--save-tests</code>, <code>--fail-on</code>...) are described in
+<a href="explore.html">Exploring an app</a>.</p>
+<h2 id="tapnaut-heal-list-show-test-approve-test-reject-test"><code>tapnaut heal list | show TEST | approve TEST | reject TEST</code></h2>
+<p>When a saved path stops matching the app and the AI finds a new one, the new path waits as a
+proposal. <code>show</code> prints the old and new steps; <code>approve</code> makes it the saved path; <code>reject</code> deletes it.</p>
+<h2 id="tapnaut-init-dir-no-claude-no-codex"><code>tapnaut init [DIR] [--no-claude] [--no-codex]</code></h2>
+<p>Writes an example test, <code>.mcp.json</code> (Claude Code), and agent instructions in <code>CLAUDE.md</code> and
+<code>AGENTS.md</code> (Codex and other agents). Existing files are never overwritten.</p>
+<h2 id="tapnaut-mcp-root-dir"><code>tapnaut mcp [--root DIR]</code></h2>
+<p>Starts the MCP server on stdin/stdout. Agents start it for you; see <a href="agents-and-mcp.html">Coding agents and MCP</a>.</p></main></div>
+</body></html>

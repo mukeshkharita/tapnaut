@@ -1,0 +1,16 @@
+# Scripted steps: no AI, no API key. Each tap names the text on screen.
+#   tapnaut run examples/checkout-steps.yaml --fake
+#   tapnaut run examples/checkout-steps.yaml --fake --fake-bug   # the total check fails
+name: checkout-steps
+app: com.example.shop
+steps:
+  - tap: Continue
+    optional: true          # only some installs show a welcome screen
+  - type: {into: Search products, text: tee}
+  - tap: Classic tee
+  - tap: M
+  - tap: Add to cart
+  - tap: {id: cart}         # match by resource id instead of text
+  - check: {text: "$28.95", id: total}
+  - tap: Place order
+  - check: "Order #A1042"   # quote text with # (YAML comments start at " #")

@@ -4,6 +4,8 @@ The website for [Tapnaut](https://mukeshkharita.github.io/tapnaut/): agentic tes
 
 - `site/index.html`: the page (plain HTML, CSS and JavaScript; no build step)
 - `site/llms.txt`: a plain-text summary for AI agents, with install steps and tools
+- `site/docs/`: Tapnaut's documentation, generated from the tapnaut-core repo with
+  `python3 scripts/build_docs.py /path/to/tapnaut-core` (needs `pip install markdown`)
 - `site/demo/`: screenshots from a real test run, listed in `site/demo/run.json`
 
 ## Publishing

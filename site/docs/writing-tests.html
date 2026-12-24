@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing tests · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Writing tests">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html" class=on>Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="writing-tests">Writing tests</h1>
+<p>A test is a YAML file. Put tests in a folder (for example <code>tests/</code>) and run the folder.
+There are two kinds: <strong>scripted steps</strong>, which need no AI, and <strong>goals</strong>, which an AI agent works out.</p>
+<h2 id="common-fields">Common fields</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>Test name, used in reports</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>yes</td>
+<td>Android package name, e.g. <code>com.example.shop</code></td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>one of <code>steps</code> / <code>goal</code></td>
+<td>Scripted steps (below)</td>
+</tr>
+<tr>
+<td><code>goal</code></td>
+<td>one of <code>steps</code> / <code>goal</code></td>
+<td>Plain-language goal for the AI (below)</td>
+</tr>
+<tr>
+<td><code>expect</code></td>
+<td>goals only</td>
+<td>Checks the AI must prove, each verified in code against the screen</td>
+</tr>
+<tr>
+<td><code>dismiss</code></td>
+<td>steps only</td>
+<td>Pop-up buttons to tap whenever they block a step</td>
+</tr>
+<tr>
+<td><code>secrets</code></td>
+<td>no</td>
+<td>Names of environment variables the test may type, e.g. <code>[SHOPPER_PASSWORD]</code></td>
+</tr>
+<tr>
+<td><code>reset_app</code></td>
+<td>no</td>
+<td>Clear the app's data before the run (default <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>grant_permissions</code></td>
+<td>no</td>
+<td>Grant the app's runtime permissions (camera, microphone, notifications…) before it starts, so no permission prompt shows up (default <code>false</code>)</td>
+</tr>
+<tr>
+<td><code>max_steps</code></td>
+<td>no</td>
+<td>Step limit for AI tests (default 30, at most 200)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scripted-steps-no-ai">Scripted steps (no AI)</h2>
+<p>Each step has exactly one action:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Example</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tap</code></td>
+<td><code>tap: Sign in</code></td>
+<td>Taps the element with that text or accessibility label</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>type: hello</code></td>
+<td>Types into the focused field</td>
+</tr>
+<tr>
+<td></td>
+<td><code>type: {text: hello, into: Email}</code></td>
+<td>Taps the field labelled "Email", then types</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td><code>check: Order confirmed</code></td>
+<td>Passes only if the screen shows that text</td>
+</tr>
+<tr>
+<td><code>check_absent</code></td>
+<td><code>check_absent: Bob</code></td>
+<td>Passes once that text is not on screen (waits up to <code>timeout</code> for it to go)</td>
+</tr>
+<tr>
+<td><code>use</code></td>
+<td><code>use: flows/login.yaml</code></td>
+<td>Runs the steps in a flow file (see <a href="#reusing-steps-flows">Reusing steps</a>)</td>
+</tr>
+<tr>
+<td><code>hide_keyboard</code></td>
+<td><code>hide_keyboard: true</code></td>
+<td>Closes the keyboard if it is open (or still opening), then waits until it has gone. Use this, not <code>back</code>, after typing: on a slow phone the keyboard can open late, and Back would then leave the app</td>
+</tr>
+<tr>
+<td><code>back</code></td>
+<td><code>back: true</code></td>
+<td>Presses Back</td>
+</tr>
+<tr>
+<td><code>press_enter</code></td>
+<td><code>press_enter: true</code></td>
+<td>Presses Enter</td>
+</tr>
+<tr>
+<td><code>swipe</code></td>
+<td><code>swipe: down</code></td>
+<td>Scrolls: <code>down</code> shows content further down; also <code>up</code>, <code>left</code>, <code>right</code></td>
+</tr>
+<tr>
+<td><code>wait</code></td>
+<td><code>wait: 2</code></td>
+<td>Waits that many seconds (rarely needed, see below)</td>
+</tr>
+<tr>
+<td><code>launch_app</code></td>
+<td><code>launch_app: true</code></td>
+<td>Brings the app under test back to the front</td>
+</tr>
+</tbody>
+</table>
+<p>Options on any step that has a target:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td>10</td>
+<td>Seconds to wait for the target to appear (at most 300)</td>
+</tr>
+<tr>
+<td><code>optional</code></td>
+<td>false</td>
+<td>Skip the step if the target never appears (for screens that only show sometimes)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="targets">Targets</h3>
+<p>A target is text (<code>tap: Sign in</code>) or a resource id (<code>tap: {id: login_button}</code>), or both
+(<code>tap: {text: Save, id: toolbar_save}</code>). Matching is case-insensitive and whole-word:</p>
+<ul>
+<li>An exact match beats a partial one: <code>tap: Save</code> prefers "Save" over "Save draft".</li>
+<li>A partial match must be whole words: <code>tap: Save</code> can match "Save draft" (when there is no exact
+  "Save") but never "Saved". Use an <code>id</code>, or more of the text, when that isn't specific enough.</li>
+<li>Among equal matches, the clickable one nearest the top wins.</li>
+</ul>
+<p>For text that changes between runs (a call timer, an order number), use a regular expression:
+<code>check: {pattern: '^\d\d:\d\d$'}</code> passes when an element's text matches it. Quote patterns
+with single quotes in YAML. A pattern can be combined with <code>text</code> or <code>id</code> to narrow it down.</p>
+<h3 id="checks-you-can-trust">Checks you can trust</h3>
+<ul>
+<li>A check is decided by Tapnaut reading the screen, never by an AI's opinion.</li>
+<li><strong>Text you typed into a field never counts as proof.</strong> <code>type: Taj Mahal</code> then <code>check: Taj Mahal</code>
+  would not pass just because the search box shows your own text. To check a field's value on
+  purpose, name it: <code>check: {text: Taj Mahal, id: search_src_text}</code>.</li>
+<li>Check for text that only the right screen has. On a results list that repeats your search term,
+  check for something only the destination shows.</li>
+</ul>
+<h3 id="waiting">Waiting</h3>
+<p>Tapnaut waits for the screen to stop changing before every step, and waits up to <code>timeout</code>
+seconds for each target. You rarely need <code>wait</code>; use it only for something with no visible sign,
+such as a background sync.</p>
+<h3 id="pop-ups">Pop-ups</h3>
+<p>Apps show promotions, tips and rating prompts at unpredictable times. List their buttons:</p>
+<pre><code class="language-yaml">dismiss: [Close, Not now, No thanks, Got it, Maybe later]
+</code></pre>
+<p>Whenever a step's target isn't on screen and one of these buttons is, Tapnaut taps it and logs
+it as a step. Labels must match exactly, and at most 10 pop-ups are dismissed per run.
+Android's own "app isn't responding" dialogs for <em>other</em> apps are dismissed automatically; if the
+app under test stops responding or crashes, the test fails.</p>
+<h3 id="quoting">Quoting</h3>
+<p>YAML treats <code>#</code> as a comment and <code>:</code> as special: quote such text, e.g. <code>check: "Order #A1042"</code>.</p>
+<h3 id="reusing-steps-flows">Reusing steps (flows)</h3>
+<p>Steps that many tests share, such as signing in, go in a <strong>flow</strong>: a YAML file that is just a
+list of steps. <code>${name}</code> in a flow is filled in from the test's <code>with:</code>.</p>
+<pre><code class="language-yaml"># flows/login.yaml
+- type: {text: '${email}', into: Email}
+- tap: Sign in
+- check: Welcome
+  timeout: 30
+</code></pre>
+<pre><code class="language-yaml"># checkout.yaml
+name: checkout
+app: com.example.shop
+steps:
+  - use: flows/login.yaml
+    with: {email: alice@example.com}
+  - tap: Cart
+</code></pre>
+<ul>
+<li>The path is relative to the test file and must stay inside the project (the folder you run
+  <code>tapnaut</code> from), so tests in different folders can share <code>flows/</code>.</li>
+<li>Flows can use other flows (up to 5 deep); a flow that includes itself is an error.</li>
+<li><code>tapnaut run</code> skips flow files when it looks for tests, and reports list each flow step.</li>
+<li><code>${...}</code> is filled in when the test loads. For passwords use <a href="#secrets">secrets</a> (<code>{{NAME}}</code>),
+  which are filled in only on the device and never written to reports.</li>
+</ul>
+<h3 id="tests-on-several-phones">Tests on several phones</h3>
+<p>Calls, chat and sharing need two phones acting together. List the phones, and start each step
+with the phone it runs on:</p>
+<pre><code class="language-yaml">name: audio-call
+app: com.example.calls
+phones: [alice, bob]
+steps:
+  - alice: {use: flows/login.yaml, with: {email: alice@example.com}}
+  - bob: {use: flows/login.yaml, with: {email: bob@example.com}}
+  - alice: {tap: Audio call Bob}
+  - bob: {tap: Accept, timeout: 120}            # waits until the call rings
+  - alice: {check: {pattern: '^\d\d:\d\d$'}}  # the call timer is running
+  - bob: {check: {pattern: '^\d\d:\d\d$'}}
+  - alice: {tap: End call}
+  - bob: {check_absent: End call}
+</code></pre>
+<ul>
+<li>Steps run in order, each on its phone, and each waits for its target, so a phone simply
+  waits until the other has done its part. No sleeps needed.</li>
+<li>Every phone gets the app reset and launched, is checked for crashes, and has its own video in
+  the report. Screenshots come from the phone the step ran on.</li>
+<li><code>dismiss</code> pop-ups are answered on every phone: while a step waits on Bob, a permission prompt
+  on Alice's phone (say for the camera, after she starts a video call) is answered too.</li>
+<li>Choose devices with <code>--device alice=emulator-5554 --device bob=emulator-5556</code>. Phones you
+  don't name get the other connected devices, in order.</li>
+</ul>
+<h2 id="goals-ai">Goals (AI)</h2>
+<pre><code class="language-yaml">name: checkout
+app: com.example.shop
+goal: &gt;
+  Search for &quot;tee&quot;, open the Classic tee, choose size M, add it to the cart,
+  and place the order.
+expect:
+  - The cart total is $28.95
+  - The screen shows an order number
+secrets: [SHOPPER_PASSWORD]
+</code></pre>
+<ul>
+<li>The AI reads the screen (a numbered element list, and a screenshot unless turned off), picks one
+  action at a time, and must prove each <code>expect</code> item with a check that Tapnaut verifies in code.</li>
+<li>When an AI test passes, its steps are saved to <code>.tapnaut/paths/</code> and replayed next time without
+  AI. If the app changed, the AI finds a new path and saves it as a proposal for a person to approve
+  (<code>tapnaut heal</code>). See <a href="how-it-works.html#saved-paths">How it works</a>.</li>
+<li>AI tests need <code>ANTHROPIC_API_KEY</code>.</li>
+</ul>
+<h2 id="secrets">Secrets</h2>
+<p>Never put passwords or keys in test files. Declare the name and refer to it with <code>{{NAME}}</code>:</p>
+<pre><code class="language-yaml">secrets: [SHOPPER_PASSWORD]
+steps:
+  - type: {text: &quot;{{SHOPPER_PASSWORD}}&quot;, into: Password}
+</code></pre>
+<p>The value comes from the <code>SHOPPER_PASSWORD</code> environment variable at run time. It is never written to
+reports or sent to the AI, and it is only typed into the app under test.</p>
+<p>For test accounts, SMS codes and "Sign in with Google" buttons, see <a href="logging-in.html">Logging in</a>.</p>
+<h2 id="examples">Examples</h2>
+<ul>
+<li><a href="examples/checkout-steps.yaml"><code>examples/checkout-steps.yaml</code></a>: scripted, runs with <code>--fake</code></li>
+<li><a href="examples/wikipedia-search.yaml"><code>e2e/wikipedia/search.yaml</code></a>: scripted, real app, pop-ups</li>
+<li><a href="examples/wikipedia-search-ai.yaml"><code>e2e/wikipedia-ai/search.yaml</code></a>: the same test as an AI goal</li>
+</ul></main></div>
+</body></html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Troubleshooting">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html" class=on>Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="troubleshooting">Troubleshooting</h1>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>No Android device is connected</code></td>
+<td><code>adb devices</code> must list the device as <code>device</code>. Start an emulator, or accept the USB debugging prompt on the phone</td>
+</tr>
+<tr>
+<td>A step says the target "did not appear" but it's on screen</td>
+<td>Open <code>step-NN.txt</code>: the text may differ (e.g. an icon with only an accessibility label), or it's inside a field you typed into. Target it by <code>id</code>, or by the exact label shown</td>
+</tr>
+<tr>
+<td>A pop-up blocks the test</td>
+<td>Add its button to <code>dismiss</code></td>
+</tr>
+<tr>
+<td>A test passes on your machine but is flaky in CI</td>
+<td>Enable KVM, set <code>disable-animations: true</code>, give the emulator more cores and memory. Prefer checks on text only the destination screen shows</td>
+</tr>
+<tr>
+<td>"System UI / Pixel Launcher isn't responding"</td>
+<td>A slow emulator. Tapnaut dismisses these for other apps; speed up the emulator to stop them appearing</td>
+</tr>
+<tr>
+<td>Typed text goes to the wrong place</td>
+<td>Use <code>type: {text: ..., into: Field label}</code> so the field is tapped first</td>
+</tr>
+<tr>
+<td><code>fast screen reader unavailable</code> in the log</td>
+<td>The helper couldn't start (old Android, restricted device policy). Tests still run, more slowly, using <code>uiautomator</code></td>
+</tr>
+<tr>
+<td>AI test errors with an API message</td>
+<td>Check <code>ANTHROPIC_API_KEY</code>, credits, and any proxy (<code>ANTHROPIC_BASE_URL</code>, <code>HTTPS_PROXY</code>)</td>
+</tr>
+<tr>
+<td><code>Reached the step limit</code></td>
+<td>Raise <code>max_steps</code> for long AI goals, or split the goal</td>
+</tr>
+<tr>
+<td>YAML error on a check with <code>#</code></td>
+<td>Quote it: <code>check: "Order #A1042"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Still stuck? Open an issue with the test file (no secrets), the reason line, and the failing
+step's screenshot and <code>step-NN.txt</code>.</p></main></div>
+</body></html>

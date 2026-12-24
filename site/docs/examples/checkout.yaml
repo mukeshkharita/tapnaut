@@ -1,0 +1,15 @@
+# Run against the built-in sample shop (no device needed):
+#   tapnaut run examples/checkout.yaml --fake
+#   tapnaut run examples/checkout.yaml --fake --fake-bug   # the agent should catch the bug
+#
+# Against a real app, change `app` to your package name and run:
+#   tapnaut run examples/checkout.yaml --device emulator-5554
+
+name: checkout-smoke
+app: com.example.shop
+goal: >
+  Find the classic tee, add it to the cart in size M, open the cart and place the order.
+expect:
+  - The cart total equals the item price plus shipping
+  - After placing the order, an order number is shown
+max_steps: 20

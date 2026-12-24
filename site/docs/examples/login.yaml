@@ -1,0 +1,15 @@
+# Example with secrets. Values come from environment variables, never from this file:
+#   export SHOPPER_EMAIL=test.shopper@example.com
+#   export SHOPPER_PASSWORD=...
+#   tapnaut run examples/login.yaml --device emulator-5554
+#
+# The agent only ever sees {{SHOPPER_EMAIL}} and {{SHOPPER_PASSWORD}}; the runner types the real values.
+
+name: login
+app: com.example.yourapp
+goal: >
+  Sign in with the test shopper account and open the account page.
+expect:
+  - The account page shows the shopper's email address
+secrets: [SHOPPER_EMAIL, SHOPPER_PASSWORD]
+max_steps: 15

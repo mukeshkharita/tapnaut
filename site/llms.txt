@@ -56,4 +56,5 @@ steps:
 ## Links
 
 - Package: https://pypi.org/project/tapnaut/
+- Documentation: https://mukeshkharita.github.io/tapnaut/docs/
 - Website: https://mukeshkharita.github.io/tapnaut/

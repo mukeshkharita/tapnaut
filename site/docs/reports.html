@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Reports">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html" class=on>Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="reports">Reports</h1>
+<p>Each test run writes a folder <code>runs/&lt;date&gt;-&lt;time&gt;-&lt;test&gt;/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>report.html</code></td>
+<td>The run at a glance: verdict, reason, and every step with its screenshot</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td>The same, machine-readable: status, reason, timings, steps, checks, dismissed dialogs</td>
+</tr>
+<tr>
+<td><code>step-NN.jpg</code> / <code>.png</code></td>
+<td>Screenshot the step acted on</td>
+</tr>
+<tr>
+<td><code>step-NN.txt</code></td>
+<td>The element list the step saw (secrets redacted), for debugging without a rerun</td>
+</tr>
+<tr>
+<td><code>run.mp4</code></td>
+<td>Screen recording of a failed test (every test with <code>--video always</code>; none with <code>--video off</code>)</td>
+</tr>
+<tr>
+<td>crash log</td>
+<td>In <code>report.json</code> when the app crashed</td>
+</tr>
+</tbody>
+</table>
+<p><code>--junit results.xml</code> also writes one JUnit file for all tests, which CI systems display natively.</p>
+<h2 id="reading-a-failure">Reading a failure</h2>
+<ol>
+<li>The reason says which step failed and why, e.g.
+   <em>Step 7: Tap "Search": "Search" did not appear within 20 s</em>.</li>
+<li>Open that step's screenshot: what was on screen instead? A pop-up (add it to <code>dismiss</code>), a
+   renamed button (update the test or the app), or a real bug.</li>
+<li><code>step-NN.txt</code> lists exactly what Tapnaut could see, including resource ids to target.</li>
+</ol>
+<p>Reports can contain anything the app displays. Keep <code>runs/</code> out of version control and treat CI
+artifacts like any other test data.</p></main></div>
+</body></html>

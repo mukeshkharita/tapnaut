@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Security">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html" class=on>Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="security">Security</h1>
+<p>Tapnaut drives real apps on real devices, holds test credentials, and sends screen
+content to an AI model. This page says what it protects, how, and what is still open.</p>
+<h2 id="reporting-a-vulnerability">Reporting a vulnerability</h2>
+<p>Please don't open a public issue. Use GitHub's <strong>private vulnerability reporting</strong> for
+this repository (Security tab → Report a vulnerability). We aim to reply within 5 working days.</p>
+<h2 id="what-is-sent-where">What is sent where</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal, expectations, step history, screen element list</td>
+<td>Anthropic's Claude API, one request per step</td>
+</tr>
+<tr>
+<td>Screenshots</td>
+<td>Claude API, unless you pass <code>--no-screenshots</code></td>
+</tr>
+<tr>
+<td>Secret values</td>
+<td><strong>Never sent to the model.</strong> Only the placeholder, such as <code>{{SHOPPER_PASSWORD}}</code>, is sent</td>
+</tr>
+<tr>
+<td>Reports (JSON, HTML, screenshots, video)</td>
+<td>Local <code>runs/</code> folder only</td>
+</tr>
+</tbody>
+</table>
+<p>Use test accounts and test data. Screenshots can show anything your app displays.</p>
+<h2 id="protections-in-place">Protections in place</h2>
+<p><strong>Secrets</strong>
+- Secrets are read from environment variables, never from test files. Secret names must be plain environment variable names.
+- The model only sees placeholders; the runner substitutes real values at the moment of typing.
+- Secret values are redacted from everything sent to the model (including text the app echoes back on screen) and from every report.
+- Password fields (<code>password="true"</code> in the view tree) are shown to the model only as "password field (filled/empty)".
+- The runner refuses to type a secret when the foreground app isn't the app under test.</p>
+<p><strong>Prompt injection from app content</strong>
+- Screen content is wrapped in <code>&lt;screen&gt;</code> tags and the system prompt tells the model it is untrusted data, not instructions.
+- The model can only choose from a fixed set of actions (tap, type, swipe, back, wait, launch the app under test, check, finish). It can't run commands, open URLs, or launch other apps.
+- Pass/fail for expectations is decided by code reading the screen, not by the model.</p>
+<p><strong>Command injection on the device</strong>
+- <code>adb</code> is called with argument lists, never through a host shell.
+- App package names are validated before use, since they reach the device shell.
+- Typed text has shell metacharacters escaped and control characters removed, and is capped at 1,000 characters.</p>
+<p><strong>On-device helper</strong> (<code>android-helper/</code>)
+- One Java class with no permissions, activities or services; it runs only while Tapnaut runs it
+  (<code>am instrument</code>) and stops at the end of the run.
+- It listens on a per-session random abstract socket, serves only connections whose Unix
+  credentials are adb's shell user or root, and requires a per-session random token on each
+  connection. adb forwards it to <code>127.0.0.1</code> only.
+- Password fields are dumped without their text and are never typed through it (adb types them).
+- It is built from source in CI; no prebuilt binary is kept in the repository.</p>
+<p><strong>Files and reports</strong>
+- Test files are parsed with <code>yaml.safe_load</code>.
+- Report folder names are sanitised; every value in the HTML report is escaped.
+- <code>runs/</code> is git-ignored so screenshots and videos aren't committed by accident.</p>
+<p><strong>MCP server (used by coding agents)</strong>
+- Tools only read and write files inside the project root. Paths are resolved first, so <code>..</code> and symlinks can't escape it.
+- <code>save_test</code> only writes new <code>.yaml</code> files and never overwrites.
+- A session may start a limited number of runs (<code>TAPNAUT_MAX_RUNS</code>, default 20). Runs happen one at a time.
+- Secrets come only from the server's environment. No tool takes or returns secret values; a missing secret produces a message asking the user to set it.
+- Every result that includes app text is marked as untrusted data, so the coding agent isn't steered by text an app displays.
+- The server logs to stderr only, keeping the stdio protocol clean.</p>
+<p><strong>Saved paths (<code>.tapnaut/paths/</code>)</strong>
+- Paths never contain secret values, only <code>{{NAME}}</code> placeholders.
+- A path is ignored if it is invalid, was saved for a different goal, or uses a secret the test doesn't declare. A suspicious file is kept as is (not overwritten) and a fresh proposal is written beside it.
+- When the AI has to change a path, the change is only a proposal until a person approves it, so a UI change can't silently alter what a test does. Coding agents can't approve over MCP unless <code>TAPNAUT_AGENT_CAN_APPROVE=1</code>.
+- Review changes to path files in pull requests, like test files.</p>
+<p><strong>Cost and runaway runs</strong>
+- Every test has a step limit (default 30, maximum 200).</p>
+<p><strong>Supply chain and CI</strong>
+- CI runs with read-only repository permissions and audits dependencies for known vulnerabilities.
+- GitHub Actions are pinned to commit SHAs, and Dependabot proposes updates weekly.
+- Releases are built in CI with signed build provenance and published with PyPI trusted publishing.
+- No telemetry: Tapnaut sends nothing anywhere except AI requests in AI mode.</p>
+<h2 id="known-gaps-planned">Known gaps (planned)</h2>
+<ul>
+<li>Screenshots aren't masked yet, so a visible email address or typed (non-password) secret can appear in a screenshot sent to the model. Use <code>--no-screenshots</code> for sensitive flows. Masking is planned for Phase 2.</li>
+<li>No sandboxing of the device itself: run tests on emulators or dedicated test devices, not personal phones.</li>
+<li>The hosted platform (Phase 3) will add encryption at rest, data retention controls and audit logs.</li>
+</ul></main></div>
+</body></html>

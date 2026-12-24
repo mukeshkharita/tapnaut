@@ -1,0 +1,10 @@
+# Real end-to-end test against the open-source Wikipedia Android app.
+# Run by .github/workflows/e2e-android.yml on an emulator in GitHub Actions.
+name: wikipedia-search
+app: org.wikipedia
+goal: >
+  Get past any welcome or onboarding screens, search Wikipedia for "Taj Mahal",
+  and open the Taj Mahal article.
+expect:
+  - The article that opens is titled "Taj Mahal"
+max_steps: 25

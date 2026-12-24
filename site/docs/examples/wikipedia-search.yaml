@@ -1,0 +1,41 @@
+# Scripted steps: runs without AI, so it needs no API key and costs nothing.
+# The same test written as a plain-language goal for the AI is in ../wikipedia-ai/.
+name: wikipedia-search-steps
+app: org.wikipedia
+# Wikipedia shows pop-ups at unpredictable times (search widget promo, "Year in Review" in
+# December, tips). Whenever one blocks a step, tap its Close / Not now button and carry on.
+dismiss: [Close, Not now, No thanks, Got it, Maybe later]
+# No fixed waits: Tapnaut acts only once the screen has stopped changing.
+steps:
+  # First-run welcome pages: a Forward arrow on each page, then a topic picker with Skip.
+  # All optional, so the test also works when the app skips them.
+  - tap: Forward
+    optional: true
+    timeout: 15
+  - tap: Forward
+    optional: true
+    timeout: 4
+  - tap: Forward
+    optional: true
+    timeout: 4
+  - tap: Forward
+    optional: true
+    timeout: 4
+  - tap: Skip                # "Follow your curiosity" topic picker
+    optional: true
+    timeout: 6
+  - tap: Get started
+    optional: true
+    timeout: 4
+  - tap: Search               # bottom navigation tab
+    timeout: 20
+  - tap: Search Wikipedia     # the search box on the Search tab
+    timeout: 20
+  - type: Taj Mahal           # into the focused search field
+  - back: true                # close the keyboard; with it open, the first tap on a result only hides it
+  - tap: Taj Mahal            # the first result (text typed in the search box is never tapped)
+    timeout: 20
+  # The results list also says "Taj Mahal", so check for text only the article has:
+  # its first paragraph names the river Yamuna.
+  - check: Yamuna
+    timeout: 25

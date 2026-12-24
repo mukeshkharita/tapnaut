@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuration · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Configuration">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html" class=on>Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="configuration">Configuration</h1>
+<p>Tapnaut is configured with command-line options (<a href="cli.html">Command line</a>), the test files
+(<a href="writing-tests.html">Writing tests</a>), and these environment variables.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Used by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td></td>
+<td>AI tests</td>
+<td>Claude API key. Scripted tests don't need it</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_BASE_URL</code></td>
+<td>Anthropic's API</td>
+<td>AI tests</td>
+<td>Send API requests through a gateway or proxy your company runs</td>
+</tr>
+<tr>
+<td><code>HTTPS_PROXY</code></td>
+<td></td>
+<td>AI tests</td>
+<td>Outbound proxy for API requests</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_FAST_READER</code></td>
+<td><code>1</code></td>
+<td>all</td>
+<td><code>0</code> turns off the on-device helper (slower, uses <code>uiautomator</code>)</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_HELPER_APK</code></td>
+<td>bundled</td>
+<td>all</td>
+<td>Use this helper <code>.apk</code> instead of the bundled one</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_DEVICE</code></td>
+<td>first device</td>
+<td>MCP server</td>
+<td>adb serial to use when a tool doesn't name one</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_ROOT</code></td>
+<td>current folder</td>
+<td>MCP server</td>
+<td>Project folder the server may read and write</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_MAX_RUNS</code></td>
+<td><code>20</code></td>
+<td>MCP server</td>
+<td>Test runs allowed per agent session</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_MODEL</code></td>
+<td><code>claude-opus-5-5</code></td>
+<td>MCP server</td>
+<td>Claude model for AI runs</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_EFFORT</code></td>
+<td><code>medium</code></td>
+<td>MCP server</td>
+<td><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code></td>
+</tr>
+<tr>
+<td><code>TAPNAUT_SCREENSHOTS</code></td>
+<td><code>1</code></td>
+<td>MCP server</td>
+<td><code>0</code> sends only element lists to the AI, never images</td>
+</tr>
+<tr>
+<td><code>TAPNAUT_AGENT_CAN_APPROVE</code></td>
+<td>off</td>
+<td>MCP server</td>
+<td><code>1</code> lets agents approve changed saved paths</td>
+</tr>
+<tr>
+<td><em>names your tests declare</em></td>
+<td></td>
+<td>tests</td>
+<td>Secret values, e.g. <code>SHOPPER_PASSWORD</code></td>
+</tr>
+</tbody>
+</table>
+<p>Files Tapnaut writes in your project:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Commit it?</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runs/</code></td>
+<td>no (git-ignored by <code>init</code>)</td>
+<td>Reports, screenshots, videos</td>
+</tr>
+<tr>
+<td><code>.tapnaut/paths/</code></td>
+<td>yes</td>
+<td>Saved paths for AI tests, and proposals to review</td>
+</tr>
+</tbody>
+</table></main></div>
+</body></html>

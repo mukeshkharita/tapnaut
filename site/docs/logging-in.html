@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logging in · Tapnaut docs</title>
+<meta name="description" content="Tapnaut documentation: Logging in">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3{font-family:Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<div class="wrap"><nav><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html" class=on>Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></nav><main><h1 id="logging-in-to-the-app-you-test">Logging in to the app you test</h1>
+<p>Almost every app test starts with signing in, so sort it out first. This page covers what to ask
+the app's team, how to handle each kind of sign-in, and how to give Tapnaut the credentials
+without ever writing them in a test file or pasting them into a chat.</p>
+<ul>
+<li><a href="#ask-these-questions-first">Ask these questions first</a></li>
+<li><a href="#pick-a-method-for-each-kind-of-sign-in">Pick a method for each kind of sign-in</a></li>
+<li><a href="#email-and-password">Email and password</a></li>
+<li><a href="#phone-number-and-sms-code">Phone number and SMS code</a></li>
+<li><a href="#google-apple-facebook-and-other-sign-in-with-buttons">Google, Apple, Facebook and other "Sign in with" buttons</a></li>
+<li><a href="#write-the-login-once-as-a-flow">Write the login once, as a flow</a></li>
+<li><a href="#staying-signed-in-between-tests">Staying signed in between tests</a></li>
+<li><a href="#giving-tapnaut-the-password">Giving Tapnaut the password</a></li>
+<li><a href="#for-coding-agents">For coding agents</a></li>
+<li><a href="#security-checklist">Security checklist</a></li>
+</ul>
+<h2 id="ask-these-questions-first">Ask these questions first</h2>
+<p>Before writing tests for an app, ask its owner (or check yourself):</p>
+<ol>
+<li><strong>How do people sign in?</strong> Email and password, phone number with an SMS code, a magic link
+   by email, or a "Sign in with Google / Apple / Facebook" button.</li>
+<li><strong>Is there a test account?</strong> Use a dedicated test user, never a real person's account. Tests
+   that send messages or change settings would do it for real.</li>
+<li><strong>Is there a test or staging server?</strong> Tests should not create data among real users'
+   data. Local emulators (for Firebase: the Auth and Database emulators) are even better: every
+   run starts from the same data.</li>
+<li><strong>Is there two-factor authentication, an SMS code or a captcha?</strong> Ask for a test account with
+   a fixed code, or with two-factor turned off, and no captcha on the test server.</li>
+<li><strong>Does anything need a person?</strong> Fingerprint or face unlock, or an email link the test can't
+   open. These need a way around them in test builds.</li>
+<li><strong>What does the app show after signing in?</strong> A text or button that only the signed-in screen
+   has, such as "Settings" or the user's name. The test checks for it to know sign-in worked.</li>
+</ol>
+<h2 id="pick-a-method-for-each-kind-of-sign-in">Pick a method for each kind of sign-in</h2>
+<table>
+<thead>
+<tr>
+<th>How the app signs in</th>
+<th>What to use in tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email (or username) and password</td>
+<td>A test account; the password as a <a href="#giving-tapnaut-the-password">secret</a></td>
+</tr>
+<tr>
+<td>Phone number and SMS code</td>
+<td>A test phone number with a fixed code (most auth services offer them)</td>
+</tr>
+<tr>
+<td>Magic link by email</td>
+<td>A test build with a test login, or a test server that accepts a fixed code</td>
+</tr>
+<tr>
+<td>Google / Apple / Facebook sign-in</td>
+<td>A test build with a test login (see below)</td>
+</tr>
+<tr>
+<td>Two-factor (authenticator app or SMS)</td>
+<td>A test account without two-factor, or with a fixed code</td>
+</tr>
+<tr>
+<td>Captcha</td>
+<td>Turned off on the test server, or in test builds</td>
+</tr>
+<tr>
+<td>Fingerprint / face unlock</td>
+<td>Turned off for the test account, or a password fallback</td>
+</tr>
+</tbody>
+</table>
+<p>Never try to make tests read real SMS messages or real inboxes: it is slow, flaky, and needs
+access you shouldn't give a test.</p>
+<h2 id="email-and-password">Email and password</h2>
+<p>Use a test account, and keep the password out of the test file: list it under <code>secrets:</code> and
+write <code>{{NAME}}</code> where it is typed.</p>
+<pre><code class="language-yaml">name: login
+app: com.example.shop
+secrets: [TEST_PASSWORD]
+steps:
+  - type: {text: tester@example.com, into: Email}
+  - type: {text: &quot;{{TEST_PASSWORD}}&quot;, into: Password}
+  - tap: Sign in
+  - check: Settings            # something only the signed-in screen shows
+    timeout: 30
+</code></pre>
+<p>The email can stay in the file if it isn't sensitive; make it a secret too if it is.</p>
+<h2 id="phone-number-and-sms-code">Phone number and SMS code</h2>
+<p>Most auth services let you register test phone numbers that never send an SMS and always accept
+the same code. In Firebase: Authentication → Sign-in method → Phone → <em>Phone numbers for testing</em>.
+Use that number and its code (as a secret if you treat it as one):</p>
+<pre><code class="language-yaml">secrets: [TEST_SMS_CODE]
+steps:
+  - type: {text: &quot;+1 650-555-1234&quot;, into: Phone number}
+  - tap: Send code
+  - type: {text: &quot;{{TEST_SMS_CODE}}&quot;, into: Code}
+  - check: Chats
+    timeout: 30
+</code></pre>
+<h2 id="google-apple-facebook-and-other-sign-in-with-buttons">Google, Apple, Facebook and other "Sign in with" buttons</h2>
+<p>These open the system's or the provider's own sign-in screens, often in another app or a browser,
+with checks against automation. Don't script them. Instead, give the app a <strong>test build</strong> with a
+simple test login that exists only in that build:</p>
+<ul>
+<li>Add a build flag (on Android, for example, a <code>buildConfigField</code> set only when building with
+  <code>-Pe2e=true</code>).</li>
+<li>In that build, show a "Test email" field and a "Test sign in" button on the login screen, and
+  sign in with a fake token your test backend (or local emulator) accepts.</li>
+<li>Release builds don't contain any of it.</li>
+</ul>
+<p>An example in Kotlin with Jetpack Compose, signing in against the Firebase Auth emulator (which
+accepts unsigned tokens):</p>
+<pre><code class="language-kotlin">if (BuildConfig.E2E_MOCKS) {
+    var testEmail by rememberSaveable { mutableStateOf(&quot;&quot;) }
+    OutlinedTextField(
+        value = testEmail,
+        onValueChange = { testEmail = it.trim() },
+        label = { Text(&quot;Test email&quot;) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Go),
+        keyboardActions = KeyboardActions(onGo = { signInForTests(testEmail) }),
+    )
+    Button(onClick = { signInForTests(testEmail) }) { Text(&quot;Test sign in&quot;) }
+}
+</code></pre>
+<p>Then the test types any email, and each email is its own user:</p>
+<pre><code class="language-yaml">- type: {text: alice@example.com, into: Test email}
+- press_enter: true
+- check: Settings
+  timeout: 30
+</code></pre>
+<p>This also makes tests with several people easy: <code>alice@example.com</code> on one phone,
+<code>bob@example.com</code> on another (see <a href="writing-tests.html">tests on several phones</a>).</p>
+<h2 id="write-the-login-once-as-a-flow">Write the login once, as a flow</h2>
+<p>Every test signs in, so put the steps in a flow and reuse it:</p>
+<pre><code class="language-yaml"># flows/login.yaml
+- type: {text: '${email}', into: Email}
+- type: {text: &quot;{{TEST_PASSWORD}}&quot;, into: Password}
+- tap: Sign in
+- tap: Not now               # a &quot;save password?&quot; or intro screen that only shows sometimes
+  optional: true
+- check: Settings
+  timeout: 30
+</code></pre>
+<pre><code class="language-yaml"># tests/profile.yaml
+name: profile
+app: com.example.shop
+secrets: [TEST_PASSWORD]     # the test lists every secret its flows type
+steps:
+  - use: ../flows/login.yaml
+    with: {email: tester@example.com}
+  - tap: Profile
+  - check: tester@example.com
+</code></pre>
+<p><code>${email}</code> is filled in from <code>with:</code> when the test loads; <code>{{TEST_PASSWORD}}</code> is filled in only
+when it is typed, from the environment.</p>
+<h2 id="staying-signed-in-between-tests">Staying signed in between tests</h2>
+<p>By default Tapnaut clears the app's data before each test (<code>reset_app: true</code>), so each test
+signs in again. That keeps tests independent: one test's leftovers can't make another pass or
+fail. If signing in is slow and your tests don't change anything that matters to the others, a
+test can keep the previous test's session:</p>
+<pre><code class="language-yaml">reset_app: false     # start from wherever the previous test left the app
+</code></pre>
+<p>Then that test only passes after a test that signed in. Prefer a fast test login over this.</p>
+<h2 id="giving-tapnaut-the-password">Giving Tapnaut the password</h2>
+<p>Secrets come only from environment variables, named as in <code>secrets:</code>.</p>
+<p><strong>On your computer</strong>, for one run:</p>
+<pre><code class="language-bash">export TEST_PASSWORD='...'        # type it in your terminal, not into a file in the repo
+tapnaut run tests/
+</code></pre>
+<p>or keep them in a file outside the repo that you load before running (<code>source ~/.tapnaut-secrets</code>),
+readable only by you (<code>chmod 600</code>).</p>
+<p><strong>In CI</strong>, store them as CI secrets and pass them as environment variables
+(GitHub: Settings → Secrets and variables → Actions):</p>
+<pre><code class="language-yaml">- run: tapnaut run tests/ --junit results.xml
+  env:
+    TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+</code></pre>
+<p>What Tapnaut does with a secret:</p>
+<ul>
+<li>It types the value only into the app under test: it refuses if another app is in front.</li>
+<li>It replaces the value with <code>{{NAME}}</code> everywhere it writes: logs, reports, the element lists
+  saved with each step, saved paths.</li>
+<li>It never sends it to an AI model, and the MCP server's tools never take or return secrets.</li>
+<li>A test whose secrets aren't set stops before it starts, and says which are missing.</li>
+</ul>
+<p>Password fields are typed by adb rather than the on-device helper, and Android shows them as dots
+in screenshots.</p>
+<h2 id="for-coding-agents">For coding agents</h2>
+<p>An agent (Claude Code, Codex...) writing or running tests for an app should, before the first
+test:</p>
+<ol>
+<li>Ask how the app signs in, using the <a href="#ask-these-questions-first">questions above</a>.</li>
+<li>Write the login as a flow with <code>secrets:</code> and <code>{{NAME}}</code> placeholders.</li>
+<li>Ask the person to set the environment variables themselves, for example:
+   <em>"Set <code>TEST_PASSWORD</code> to the test account's password in your terminal (or as a CI secret)
+   before running the tests. Please don't paste it here."</em></li>
+<li>Never ask for a password, code or key in the chat, never write one into a file, and never
+   use a person's own account.</li>
+</ol>
+<p>If the app has no test login and uses Google, Apple or SMS sign-in, the agent should say so and
+propose adding a test login to a test build, as <a href="#google-apple-facebook-and-other-sign-in-with-buttons">above</a>.</p>
+<h2 id="security-checklist">Security checklist</h2>
+<ul>
+<li>[ ] Tests sign in with test accounts only, never a real person's account.</li>
+<li>[ ] Tests run against a test server or local emulators, not production data.</li>
+<li>[ ] No password, code, token or key in any test file, flow, script or commit.</li>
+<li>[ ] Secrets live in environment variables or CI secrets, with the fewest people able to read them.</li>
+<li>[ ] Test-only logins exist only in test builds, and are never in a release build.</li>
+<li>[ ] Test accounts have only the permissions the tests need, and their passwords can be rotated.</li>
+<li>[ ] Reports are shared only with people who may see the test data (they contain screenshots).</li>
+</ul></main></div>
+</body></html>
