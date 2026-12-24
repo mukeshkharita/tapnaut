@@ -3,6 +3,8 @@
 Usage: python3 scripts/build_docs.py /path/to/tapnaut-core
 Needs: pip install markdown
 
+Also builds the site's own pages from content/*.md (the privacy page) at the site's root.
+
 Only the user documentation is published: docs/*.md (never docs/internal/), SECURITY.md,
 CHANGELOG.md, LICENSE, the Codex guide and the example tests. Links between them are rewritten
 to the generated pages.
@@ -77,7 +79,8 @@ def rewrite_links(md: str, source: str, links: dict[str, str]) -> str:
 
 TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · Tapnaut docs</title>
+<title>{title} · Tapnaut</title>
+<link rel="stylesheet" href="{fonts}">
 <meta name="description" content="Tapnaut documentation: {title}">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
@@ -90,7 +93,7 @@ header a{{color:var(--ink);text-decoration:none}} header b{{font-family:Georgia,
 .wrap{{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}}
 nav a{{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}}
 nav a.on{{color:var(--ink);font-weight:600}}
-main h1,main h2,main h3{{font-family:Georgia,serif;line-height:1.2}}
+main h1,main h2,main h3,header b{{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}}
 main a{{color:var(--slate)}}
 pre{{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}}
 code{{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}}
@@ -98,10 +101,15 @@ code{{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}}
 table{{border-collapse:collapse;display:block;overflow-x:auto}} th,td{{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}}
 @media(max-width:800px){{.wrap{{grid-template-columns:minmax(0,1fr)}} nav{{border-bottom:1px solid var(--rule);padding-bottom:12px}}}}
 </style></head><body>
-<header><a href="../"><b>Tapnaut</b></a><a href="./">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></header>
+<header><a href="{home}"><b>Tapnaut</b></a><a href="{docs}">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a><a href="{privacy}">Privacy</a></header>
 <div class="wrap"><nav>{nav}</nav><main>{body}</main></div>
 </body></html>
 """
+
+
+IN_DOCS = dict(home="../", docs="./", privacy="../privacy.html", fonts="../fonts/fonts.css")
+AT_ROOT = dict(home="./", docs="docs/", privacy="privacy.html", fonts="fonts/fonts.css")
+CONTENT = Path(__file__).resolve().parent.parent / "content"
 
 
 def build(repo: Path) -> None:
@@ -114,11 +122,20 @@ def build(repo: Path) -> None:
         md = rewrite_links(md, src, links)
         body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc"])
         nav = "".join(f'<a href="{o}"{" class=on" if o == out else ""}>{html.escape(t)}</a>' for _, o, t in PAGES)
-        (OUT / out).write_text(TEMPLATE.format(title=html.escape(title), nav=nav, body=body), encoding="utf-8")
+        (OUT / out).write_text(TEMPLATE.format(title=html.escape(title), nav=nav, body=body, **IN_DOCS),
+                               encoding="utf-8")
     nav = "".join(f'<a href="{o}">{html.escape(t)}</a>' for _, o, t in PAGES)
     lic = html.escape((repo / "LICENSE").read_text(encoding="utf-8"))
-    (OUT / "license.html").write_text(TEMPLATE.format(title="Licence", nav=nav, body=f"<h1>Licence</h1><pre>{lic}</pre>"),
-                                      encoding="utf-8")
+    (OUT / "license.html").write_text(TEMPLATE.format(title="Licence", nav=nav, body=f"<h1>Licence</h1><pre>{lic}</pre>",
+                                                      **IN_DOCS), encoding="utf-8")
+    # Site pages written here (content/*.md), e.g. the privacy page, at the site's root.
+    root_nav = "".join(f'<a href="docs/{o}">{html.escape(t)}</a>' for _, o, t in PAGES)
+    for page in sorted(CONTENT.glob("*.md")):
+        md = page.read_text(encoding="utf-8")
+        title = next((l[2:].strip() for l in md.splitlines() if l.startswith("# ")), page.stem)
+        body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc"])
+        (OUT.parent / f"{page.stem}.html").write_text(
+            TEMPLATE.format(title=html.escape(title), nav=root_nav, body=body, **AT_ROOT), encoding="utf-8")
     for src, out in FILES:
         shutil.copyfile(repo / src, OUT / out)
     print(f"built {len(PAGES) + 1} pages and {len(FILES)} files into {OUT}")

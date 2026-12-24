@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy · Tapnaut</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<meta name="description" content="Tapnaut documentation: Privacy">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
+--mute:light-dark(#4d5a61,#a9b6bd);--rule:light-dark(#c9d6dc,#2a3a43);--pale:light-dark(#eef3f5,#18252c);
+--slate:light-dark(#2e6f8e,#6fb3d2);--red:light-dark(#e3120b,#ff4a3d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{border-bottom:1px solid var(--rule);padding:14px 24px;display:flex;gap:18px;align-items:center}
+header a{color:var(--ink);text-decoration:none} header b{font-family:Georgia,serif;font-size:20px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;max-width:1150px;margin:0 auto;padding:28px 24px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;font-size:15px}
+nav a.on{color:var(--ink);font-weight:600}
+main h1,main h2,main h3,header b{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}
+main a{color:var(--slate)}
+pre{background:#0a1115;color:#d5e2e8;padding:16px;border-radius:8px;overflow-x:auto;font-size:14px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{background:var(--pale);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)} nav{border-bottom:1px solid var(--rule);padding-bottom:12px}}
+</style></head><body>
+<header><a href="./"><b>Tapnaut</b></a><a href="docs/">Docs</a><a href="https://pypi.org/project/tapnaut/">PyPI</a><a href="privacy.html">Privacy</a></header>
+<div class="wrap"><nav><a href="docs/index.html">Overview</a><a href="docs/getting-started.html">Getting started</a><a href="docs/writing-tests.html">Writing tests</a><a href="docs/explore.html">Exploring an app</a><a href="docs/logging-in.html">Logging in</a><a href="docs/ios.html">iPhone and iPad</a><a href="docs/cli.html">Command line</a><a href="docs/agents-and-mcp.html">Coding agents and MCP</a><a href="docs/codex.html">Codex</a><a href="docs/ci.html">CI</a><a href="docs/how-it-works.html">How it works</a><a href="docs/configuration.html">Configuration</a><a href="docs/reports.html">Reports</a><a href="docs/troubleshooting.html">Troubleshooting</a><a href="docs/enterprise.html">Enterprise</a><a href="docs/security.html">Security</a><a href="docs/changelog.html">Changelog</a></nav><main><h1 id="privacy">Privacy</h1>
+<p><em>Last updated 24 December 2026.</em></p>
+<p>Tapnaut is an open-source testing tool, plus this website. Neither collects personal data. This
+page says exactly what happens to data, so you can check it against the source code.</p>
+<h2 id="this-website">This website</h2>
+<ul>
+<li><strong>Hosting:</strong> the site is served by GitHub Pages. GitHub receives your IP address and browser
+  details when you load a page, as any web host does, and handles them under the
+  <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</li>
+<li><strong>No cookies, no analytics, no tracking.</strong> The pages store nothing in your browser.</li>
+<li><strong>Nothing from other sites.</strong> Fonts and images are served from this site, so your browser
+  doesn't contact anyone else while you read it.</li>
+<li><strong>The cloud waitlist form isn't connected yet.</strong> Nothing you type into it is sent or stored.</li>
+</ul>
+<h2 id="the-tapnaut-tool">The Tapnaut tool</h2>
+<p>Tapnaut runs on your computer or in your CI. It sends no telemetry, usage statistics or crash
+reports to anyone.</p>
+<ul>
+<li><strong>Scripted tests and the crawler</strong> (<code>steps:</code> tests, <code>tapnaut explore --explorer crawl</code>) run
+  entirely on your machine and your devices. Nothing leaves them.</li>
+<li><strong>AI features</strong> (plain-language goals, <code>tapnaut explore</code> with the AI explorer) send, for each
+  step, the current screen's element list and, unless you use <code>--no-screenshots</code>, a screenshot to
+  Anthropic's Claude API, using <strong>your own API key</strong>. That data is handled under your agreement with
+  Anthropic. Passwords and other secrets are never sent: the AI only ever sees placeholders such
+  as <code>{{PASSWORD}}</code>, and the values are typed by Tapnaut on your device.</li>
+<li><strong>Reports, screenshots, videos and device logs</strong> are written to your <code>runs/</code> folder and stay
+  there. Secret values are removed from them.</li>
+<li><strong>The MCP server</strong> for coding agents runs on your machine and only reads and writes inside your
+  project folder.</li>
+<li><strong>Connections it makes:</strong> to your devices (over adb, or on <code>localhost</code> to the iOS simulator's test
+  runner), to Anthropic's API for AI features, and once, for <code>tapnaut ios setup</code>, to GitHub to
+  download WebDriverAgent.</li>
+<li><strong>Installing:</strong> downloads from PyPI (<code>pip install tapnaut</code>) are handled under the
+  <a href="https://policies.python.org/pypi.org/Privacy-Notice/">PyPI privacy notice</a>.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<p>Open an issue at <a href="https://github.com/mukeshkharita/tapnaut/issues">github.com/mukeshkharita/tapnaut</a>.
+If this page changes, the date at the top changes too.</p></main></div>
+</body></html>
