@@ -1,6 +1,7 @@
 name: Website
 
-# Publishes site/ to GitHub Pages: https://mukeshkharita.github.io/tapnaut/ (see README).
+# Publishes site/ (the page, llms.txt and the docs in site/docs/) to GitHub Pages:
+# https://mukeshkharita.github.io/tapnaut/ (see README).
 on:
   push:
     branches: [main]
