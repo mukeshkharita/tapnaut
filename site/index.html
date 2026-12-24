@@ -207,7 +207,7 @@ footer a:hover{color:var(--ink)}
 .demo{background:var(--pale)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:26px}
 .gal figure{margin:0}
-.gal img{width:100%;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--rule);background:#000;display:block}
+.gal img{width:100%;height:auto;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--rule);background:#000;display:block}
 .gal figcaption{font-size:14px;margin-top:8px}
 .gal figcaption b{display:block;font-size:13px;color:var(--mute);font-weight:500}
 .honest{border-left:3px solid var(--slate);padding:4px 0 4px 14px;color:var(--mute);font-size:15px;max-width:70ch}
@@ -442,14 +442,13 @@ footer a:hover{color:var(--ink)}
     <div><h4>Developers</h4><a href="#install">Install</a><a href="#agents">Claude Code and Codex</a><a href="#formats">Test files</a><a href="llms.txt">llms.txt</a></div>
     <div><h4>Company</h4><a href="#access">Waitlist</a><a href="#faq">FAQ</a></div>
   </div>
-  <div class="legal"><span>© 2026 Tapnaut</span><span>tapnaut.dev</span></div>
+  <div class="legal"><span>© 2026 Tapnaut</span><span><a href="https://pypi.org/project/tapnaut/">pypi.org/project/tapnaut</a></span></div>
 </div>
 </footer>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REPO = 'https://github.com/mukeshkharita/Tapnaut';
 const PIP = 'pip install tapnaut';
 
 /* ---------- hero: illustration of `tapnaut demo --bug` ---------- */
@@ -495,11 +494,8 @@ const install = [
 `${C('# 1. Install the CLI (Python 3.11+)')}
 ${PIP}
 
-${C('# 2. In Claude Code: add the plugin (MCP server, skill, /mobile-test)')}
-/plugin marketplace add mukeshkharita/Tapnaut
-/plugin install tapnaut@tapnaut
-
-${C('# 3. In your app repo: example test + agent instructions')}
+${C('# 2. In your app repo: an example test, .mcp.json for Claude Code')}
+${C('#    (the MCP server) and CLAUDE.md instructions')}
 tapnaut init
 
 ${C('# Then just ask: "test the checkout flow and show me the screenshots"')}`,

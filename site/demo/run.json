@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {
+      "n": 1,
+      "image": "step-1.jpg",
+      "alt": "Screenshot: The app starts. Tapnaut waits for its first screen, then taps through the welcome pages",
+      "caption": "The app starts. Tapnaut waits for its first screen, then taps through the welcome pages"
+    },
+    {
+      "n": 2,
+      "image": "step-2.jpg",
+      "alt": "Screenshot: The Search tab: Tapnaut taps \"Search Wikipedia\"",
+      "caption": "The Search tab: Tapnaut taps \"Search Wikipedia\""
+    },
+    {
+      "n": 3,
+      "image": "step-3.jpg",
+      "alt": "Screenshot: It types \"Taj Mahal\" and the suggestions appear",
+      "caption": "It types \"Taj Mahal\" and the suggestions appear"
+    },
+    {
+      "n": 4,
+      "image": "step-4.jpg",
+      "alt": "Screenshot: It closes the keyboard and taps the \"Taj Mahal\" result",
+      "caption": "It closes the keyboard and taps the \"Taj Mahal\" result"
+    },
+    {
+      "n": 5,
+      "image": "step-5.jpg",
+      "alt": "Screenshot: A full-screen pop-up opens over the article. Its Close button (X) is on the test's dismiss list, so Tapnaut taps it",
+      "caption": "A full-screen pop-up opens over the article. Its Close button (X) is on the test's dismiss list, so Tapnaut taps it"
+    },
+    {
+      "n": 6,
+      "image": "step-6.jpg",
+      "alt": "Screenshot: The article: the check finds \"Yamuna\" on screen. The test passed in 90 s",
+      "caption": "The article: the check finds \"Yamuna\" on screen. The test passed in 90 s"
+    }
+  ],
+  "note": "Scripted test, no AI: the open-source Wikipedia app on an Android 14 emulator in GitHub Actions, 23 December 2026. Screenshots exactly as Tapnaut saved them."
+}

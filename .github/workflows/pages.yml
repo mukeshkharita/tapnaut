@@ -1,6 +1,6 @@
 name: Website
 
-# Publishes site/ to GitHub Pages (custom domain in site/CNAME).
+# Publishes site/ to GitHub Pages: https://mukeshkharita.github.io/tapnaut/ (see README).
 on:
   push:
     branches: [main]

@@ -7,7 +7,7 @@ Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobil
 ## Install
 
 - CLI: `pip install tapnaut` (Python 3.11+, needs `adb` and a running emulator or a phone with USB debugging)
-- Claude Code: `/plugin marketplace add mukeshkharita/Tapnaut`, then `/plugin install tapnaut@tapnaut`
+- Claude Code: run `tapnaut init` in the app's repo (writes `.mcp.json` for the MCP server, and CLAUDE.md instructions), or `claude mcp add tapnaut -- tapnaut mcp`
 - Codex: `codex mcp add tapnaut -- tapnaut mcp`
 - Project setup for agents: `tapnaut init` (example test, `.mcp.json`, CLAUDE.md and AGENTS.md instructions)
 
@@ -55,5 +55,5 @@ steps:
 
 ## Links
 
-- Source and docs: https://github.com/mukeshkharita/Tapnaut
-- Website: https://tapnaut.dev
+- Package: https://pypi.org/project/tapnaut/
+- Website: https://mukeshkharita.github.io/tapnaut/
