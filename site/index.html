@@ -119,7 +119,8 @@ nav.open .menu span::after{transform:translateY(-6px) rotate(-45deg)}
 .lhead strong{color:var(--ink);font-weight:600}
 .goal{padding:12px 14px;font-size:14px;background:color-mix(in srgb,var(--slate) 9%,transparent);border-bottom:1px solid var(--rule)}
 .goal b{color:var(--slate)}
-ol.steps{list-style:none;margin:0;padding:8px 0;min-height:248px}
+ol.steps{list-style:none;margin:0;padding:8px 0;min-height:248px;transition:opacity .3s}
+ol.steps.fade{opacity:0}
 .steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:5px 14px;font-size:14px;line-height:1.4;animation:in .3s ease}
 .steps li i{width:18px;height:18px;border-radius:50%;margin-top:1px;display:grid;place-items:center;font:700 11px Inter;font-style:normal;color:#fff;background:var(--ok)}
 .steps li.run i{background:var(--slate)}
@@ -499,8 +500,11 @@ const run = [
   {t:'tot', s:'fail', m:'Check failed: total leaves out shipping', d:'Expected $28.95, screen shows $24.00 · screenshot attached', fx:()=>{$('totv').textContent='$24.00';$('tot').classList.add('bad')}}
 ];
 const ring = $('ring'), scr = $('scr'), list = $('steps');
-let i = 0, timer = null, paused = false;
+let i = 0, timer = null, paused = false, onScreen = true;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Exactly one timer at a time: every schedule replaces the last. (Two timers racing each other
+// made the animation restart over and over and blink.)
+function schedule(fn, ms){ clearTimeout(timer); timer = setTimeout(fn, ms); }
 function place(id){
   const el = $(id); if(!el) return;
   const a = scr.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -513,18 +517,29 @@ function reset(){
   ring.style.opacity = 0;
 }
 function step(){
-  if(i >= run.length){ timer = setTimeout(()=>{reset(); tick();}, 5000); return; }
   const r = run[i++];
   if(r.fx) r.fx();
   setTimeout(()=>place(r.t), r.t==='tot' ? 380 : 0);
   list.insertAdjacentHTML('beforeend', `<li class="${r.s}"><i>${r.s==='fail'?'!':'✓'}</i><span>${esc(r.m)}<small>${esc(r.d)}</small></span></li>`);
 }
-function tick(){ if(paused) return; step(); timer = setTimeout(tick, i>=run.length ? 0 : 1600); }
-function showAll(){ reset(); run.forEach(()=>step()); clearTimeout(timer); }
-$('replay').addEventListener('click',()=>{clearTimeout(timer); paused=false; $('pause').textContent='Pause'; reset(); tick();});
-$('pause').addEventListener('click',e=>{ paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; clearTimeout(timer); if(!paused) tick(); });
+function next(){
+  if(paused || !onScreen) return;
+  if(i < run.length){ step(); schedule(next, 1600); return; }
+  schedule(replay, 5000);                       // hold the finished run, then play it again
+}
+function replay(){
+  list.classList.add('fade');                   // fade out, reset while invisible, fade in
+  schedule(() => { reset(); list.classList.remove('fade'); schedule(next, 400); }, 300);
+}
+function showAll(){ clearTimeout(timer); reset(); while(i < run.length) step(); }
+$('replay').addEventListener('click',()=>{ paused = false; $('pause').textContent = 'Pause'; replay(); });
+$('pause').addEventListener('click',e=>{ paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; clearTimeout(timer); if(!paused) next(); });
 addEventListener('resize',()=>{ const last = run[i-1]; if(last) place(last.t); });
-if(still){ showAll(); } else { tick(); }
+// Pause while the phone is off screen or the tab is hidden; carry on where it was when back.
+function setVisible(v){ if(v === onScreen) return; onScreen = v; if(v && !paused && !still) schedule(next, 600); else clearTimeout(timer); }
+new IntersectionObserver(es => setVisible(es[0].isIntersecting && !document.hidden)).observe($('scr'));
+document.addEventListener('visibilitychange', () => setVisible(!document.hidden));
+if(still){ showAll(); } else { schedule(next, 600); }
 
 /* ---------- navigation: phone menu, and the section you're reading ---------- */
 const nav = $('nav'), menu = nav.querySelector('.menu');
