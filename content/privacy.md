@@ -13,7 +13,7 @@ page says exactly what happens to data, so you can check it against the source c
 - **No cookies, no analytics, no tracking.** The pages store nothing in your browser.
 - **Nothing from other sites.** Fonts and images are served from this site, so your browser
   doesn't contact anyone else while you read it.
-- **The cloud waitlist form isn't connected yet.** Nothing you type into it is sent or stored.
+- **No forms.** The site doesn't ask for or collect anything you type.
 
 ## The Tapnaut tool
 

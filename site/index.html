@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tapnaut: agentic testing for mobile apps</title>
 <meta name="description" content="Write a goal in plain language and an AI agent tests your Android app on an emulator, with a screenshot of every step. Open source. Works in Claude Code, Codex and CI.">
+<link rel="canonical" href="https://mukeshkharita.github.io/tapnaut/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e3120b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tapnaut">
+<meta property="og:title" content="Tapnaut: agentic testing for mobile apps">
+<meta property="og:description" content="Describe the journey; an agent tests your app on an emulator and proves every check with a screenshot. Scripted steps without AI, or let it explore on its own.">
+<meta property="og:url" content="https://mukeshkharita.github.io/tapnaut/">
+<meta property="og:image" content="https://mukeshkharita.github.io/tapnaut/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
@@ -175,18 +187,15 @@ pre .k{color:#ff7a70}pre .s{color:#8fd0ef}pre .c{color:#6c818b}
 .plan .btn{width:100%}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 
-/* access */
-.acc{background:var(--red);color:#fff}
+/* get started */
+.go{background:var(--red);color:#fff}
 .agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.acc p{color:#ffe3e1}
-form{background:#fff;color:#121212;border-radius:12px;padding:24px;display:grid;gap:14px}
-label{display:grid;gap:6px;font-weight:500;font-size:15px}
-input,select{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border:1px solid #b9c7ce;border-radius:6px;background:#fff;color:#121212;width:100%}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-form .btn{background:#121212;border-color:#121212}
-#msg{font-size:14px;color:#1f7a4d;min-height:1.2em;margin:0}
+.go p{color:#ffe3e1}
+.go pre{min-height:0;border-radius:10px;font-size:15px}
+.go .cta .btn{background:#fff;color:#121212;border-color:#fff}
+.go .cta .btn.alt{background:transparent;color:#fff;border-color:#ffffffaa}
 @media(max-width:820px){.agrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.plan .later{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px dashed var(--rule);border-radius:6px;color:var(--mute);font-weight:600}
 
 /* faq + footer */
 details{border-top:1px solid var(--rule);padding:16px 0}
@@ -334,7 +343,7 @@ footer a:hover{color:var(--ink)}
 <section class="band" id="agents">
 <div class="wrap">
   <h2>Your coding agent tests what it just built</h2>
-  <p class="lead">Install the plugin once. After that, when Claude Code or Codex changes your app's screens, it builds the app, runs your tests on the emulator, reads the failing step and its screenshot, fixes the code and runs them again, without you asking.</p>
+  <p class="lead">Run <code>tapnaut init</code> once in your app's repo. After that, when Claude Code or Codex changes your app's screens, it builds the app, runs your tests on the emulator, reads the failing step and its screenshot, fixes the code and runs them again, without you asking.</p>
   <div class="loop">
     <div><b>1 · Change</b>The agent edits a screen or a flow.</div>
     <div><b>2 · Build</b>It builds the APK and installs it on the emulator.</div>
@@ -342,7 +351,7 @@ footer a:hover{color:var(--ink)}
     <div><b>4 · Read</b>It gets the failing step, the reason and the screen.</div>
     <div><b>5 · Fix</b>It fixes the code and runs the tests again.</div>
   </div>
-  <p class="note">A skill tells the agent when to test; the MCP server gives it these tools:</p>
+  <p class="note">The instructions <code>tapnaut init</code> writes tell the agent when to test; the MCP server gives it these tools:</p>
   <div class="tools" id="tools"></div>
 </div>
 </section>
@@ -422,32 +431,28 @@ footer a:hover{color:var(--ink)}
 <section class="band" id="pricing">
 <div class="wrap">
   <h2>Pricing</h2>
-  <p class="lead">The CLI, the MCP server and the agent plugins are free and open source. A hosted cloud is on the way.</p>
+  <p class="lead">The CLI and the MCP server are free and open source under the MIT licence. A hosted cloud is planned.</p>
   <div class="plans" id="plans"></div>
   <p class="note">Cloud plans and prices are not final.</p>
 </div>
 </section>
 
-<section class="band acc" id="access">
+<section class="band go" id="start">
 <div class="wrap agrid">
   <div>
-    <h2>Join the cloud waitlist</h2>
-    <p>The hosted version will run your tests on our emulators and devices, with a dashboard, history and team accounts. Tell us about your app and we'll invite you to the pilot.</p>
+    <h2>Start testing in two minutes</h2>
+    <p>Install the CLI and try it on the built-in sample shop, no device or API key needed. Then point it at your own app on an emulator or phone.</p>
+    <div class="cta"><a class="btn" href="docs/getting-started.html">Getting started guide</a><a class="btn alt" href="https://github.com/mukeshkharita/tapnaut-examples">See the examples</a></div>
   </div>
-  <form id="form" novalidate>
-    <div class="two">
-      <label for="name">Name<input id="name" name="name" autocomplete="name" required></label>
-      <label for="email">Work email<input id="email" name="email" type="email" autocomplete="email" required></label>
-    </div>
-    <div class="two">
-      <label for="company">Company<input id="company" name="company" autocomplete="organization"></label>
-      <label for="stack">App stack
-        <select id="stack" name="stack"><option>Native Android</option><option>Native iOS and Android</option><option>React Native</option><option>Flutter</option><option>Other</option></select>
-      </label>
-    </div>
-    <button class="btn" type="submit">Join the waitlist</button>
-    <p id="msg" role="status"></p>
-  </form>
+  <pre><span class="c"># Python 3.11 or later</span>
+pip install tapnaut
+
+<span class="c"># No device needed: the sample shop with a planted bug</span>
+tapnaut explore com.example.shop --explorer crawl \
+  --fake --fake-bug
+
+<span class="c"># Your app, on an emulator or phone</span>
+tapnaut run tests/ --app-file app-debug.apk</pre>
 </div>
 </section>
 
@@ -466,7 +471,7 @@ footer a:hover{color:var(--ink)}
     <div><h4>Product</h4><a href="#how">How it works</a><a href="#demo">Real run</a><a href="#pricing">Pricing</a></div>
     <div><h4>Developers</h4><a href="#install">Install</a><a href="#agents">Claude Code and Codex</a><a href="docs/">Documentation</a><a href="#formats">Test files</a><a href="llms.txt">llms.txt</a></div>
     <div><h4>Docs</h4><a href="docs/getting-started.html">Getting started</a><a href="docs/writing-tests.html">Writing tests</a><a href="docs/explore.html">Exploring an app</a><a href="docs/logging-in.html">Logging in</a><a href="docs/ios.html">iPhone and iPad</a><a href="docs/security.html">Security</a><a href="docs/changelog.html">Changelog</a></div>
-    <div><h4>Company</h4><a href="#access">Waitlist</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a><a href="https://pypi.org/project/tapnaut/">PyPI</a></div>
+    <div><h4>Project</h4><a href="#start">Get started</a><a href="#faq">FAQ</a><a href="https://github.com/mukeshkharita/tapnaut-examples">Examples</a><a href="https://pypi.org/project/tapnaut/">PyPI</a><a href="privacy.html">Privacy</a><a href="docs/license.html">MIT licence</a></div>
   </div>
   <div class="legal"><span>© 2026 Tapnaut</span><span><a href="https://pypi.org/project/tapnaut/">pypi.org/project/tapnaut</a></span></div>
 </div>
@@ -670,11 +675,11 @@ $('feat').innerHTML = feats.map(([k,h,p]) => `<div><svg viewBox="0 0 24 24" fill
 
 /* ---------- pricing ---------- */
 const plans = [
-  ['Open source','$0','Everything that runs on your machines',['CLI, MCP server, Claude Code and Codex plugins','AI goals and exploring with your own Claude API key','Scripted steps and crawling with no AI cost','Your emulators, phones and CI'],true,'Install','#install'],
-  ['Cloud','Soon','We run the devices for you',['Hosted Android emulators','Dashboard, history and screenshots','Team accounts and approvals','AI usage included'],false,'Join the waitlist','#access'],
-  ['Enterprise','Custom','For large apps and regulated teams',['Run in your own cloud','Real devices and, later, iOS','SSO and audit logs','Support from the team'],false,'Talk to us','#access']
+  ['Open source','$0','Everything that runs on your machines',['CLI and MCP server for Claude Code, Codex and other agents','AI goals and exploring with your own Claude API key','Scripted steps and crawling with no AI cost','Your emulators, phones and CI'],true,'Install','#install'],
+  ['Cloud','Planned','We run the devices for you',['Hosted Android emulators','Dashboard, history and screenshots','Team accounts and approvals','AI usage included'],false,'',''],
+  ['Enterprise','Custom','For large apps and regulated teams',['Run in your own cloud or offline','Data flow, network and security details','SSO and audit logs (planned)','Support from the team'],false,'Read the enterprise guide','docs/enterprise.html']
 ];
-$('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?' hi':''}"><h3>${n}</h3><div class="p">${p}</div><p style="color:var(--mute);font-size:15px;margin:0">${d}</p><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${hi?'':' alt'}" href="${href}">${c}</a></div>`).join('');
+$('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?' hi':''}"><h3>${n}</h3><div class="p">${p}</div><p style="color:var(--mute);font-size:15px;margin:0">${d}</p><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>${href ? `<a class="btn${hi?'':' alt'}" href="${href}">${c}</a>` : '<span class="later">Not available yet</span>'}</div>`).join('');
 
 /* ---------- faq ---------- */
 const faqs = [
@@ -683,20 +688,11 @@ const faqs = [
   ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
   ['What does the AI cost?','AI goals call the Claude API with your key, roughly 10 to 25 requests for a first run. Once a run passes, its route is replayed without AI. Scripted steps never call the AI.'],
   ['How do you stop flaky results?','The AI chooses actions, but pass and fail are decided by Tapnaut\'s code reading the screen. Each step waits for the app to settle, and a changed route is only kept after you approve it.'],
-  ['Can Claude Code or Codex use it without me asking?','Yes, once installed. The plugin\'s skill and the instructions from tapnaut init tell the agent to run your tests after it changes the app, and to show you the failing step and screenshots.'],
+  ['Can Claude Code or Codex use it without me asking?','Yes, once set up. The instructions <code>tapnaut init</code> writes (CLAUDE.md and AGENTS.md) tell the agent to run your tests after it changes the app, and to show you the failing step and screenshots.'],
   ['Where do my app and data go?','Nowhere new. Everything runs on your machine or your CI. Only the screen contents of each step go to the Claude API, and only for AI goals; secret values never do.']
 ];
 $('faqs').innerHTML = faqs.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
-/* ---------- waitlist form (no backend yet) ---------- */
-$('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const n = $('name').value.trim(), m = $('email').value.trim(), msg = $('msg');
-  if(!n || !/^\S+@\S+\.\S+$/.test(m)){ msg.style.color = '#e3120b'; msg.textContent = 'Please add your name and a valid work email.'; return; }
-  msg.style.color = '';
-  msg.textContent = 'Thanks, ' + n + '. The waitlist isn\'t connected yet, so nothing was sent.';
-  e.target.reset();
-});
 }
 </script>
 </body>

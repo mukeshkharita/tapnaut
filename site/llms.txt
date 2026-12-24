@@ -1,6 +1,6 @@
 # Tapnaut
 
-> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapnaut tests your Android app on an emulator or device, with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code (plugin with a skill and MCP server) and Codex (MCP server).
+> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapnaut tests your Android app on an emulator or device, with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code and Codex (MCP server; `tapnaut init` sets it up).
 
 Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobile app, find bugs without writing tests, reproduce a UI bug, get screenshots of an app flow, or write end-to-end UI tests. Platforms: Android phones, tablets and emulators today (including Android builds of React Native, Flutter and Kotlin Multiplatform apps). iOS (iPhone, iPad) is not supported yet.
 

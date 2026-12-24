@@ -81,6 +81,7 @@ TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Tapnaut</title>
 <link rel="stylesheet" href="{fonts}">
+<link rel="icon" href="{icon}" type="image/svg+xml">
 <meta name="description" content="Tapnaut documentation: {title}">
 <style>
 :root{{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);
@@ -153,9 +154,9 @@ if (matchMedia('(max-width: 800px)').matches) document.querySelector('details.pa
 """
 
 
-IN_DOCS = dict(home="../", docs="./", privacy="../privacy.html", fonts="../fonts/fonts.css",
+IN_DOCS = dict(home="../", docs="./", privacy="../privacy.html", fonts="../fonts/fonts.css", icon="../favicon.svg",
                docs_current=' aria-current="page"', privacy_current="")
-AT_ROOT = dict(home="./", docs="docs/", privacy="privacy.html", fonts="fonts/fonts.css",
+AT_ROOT = dict(home="./", docs="docs/", privacy="privacy.html", fonts="fonts/fonts.css", icon="favicon.svg",
                docs_current="", privacy_current=' aria-current="page"')
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 
