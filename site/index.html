@@ -32,12 +32,33 @@ nav{display:flex;align-items:center;gap:20px;max-width:1240px;margin:0 auto;padd
 .logo{display:flex;align-items:center;gap:10px;font:600 21px "Source Serif 4",Georgia,serif;text-decoration:none}
 .logo i{width:30px;height:30px;border-radius:7px;background:var(--red);position:relative}
 .logo i::after{content:"";position:absolute;inset:8px;border:3px solid #fff;border-radius:50%}
-.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.links a{padding:10px 12px;text-decoration:none;color:var(--mute);font-weight:500}
-.links a:hover{color:var(--ink)}
+.links{display:flex;align-items:center;gap:2px;margin-left:auto}
+.links a{padding:10px 11px;text-decoration:none;color:var(--mute);font-weight:500;white-space:nowrap;border-radius:6px}
+.links a:hover{color:var(--ink);background:var(--pale)}
+.links a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--red);border-radius:0}
+.links .sep{width:1px;height:22px;background:var(--rule);margin:0 8px}
 nav .btn{min-height:42px;padding:0 16px}
-nav .btn+.btn{margin-left:-10px}
-@media(max-width:820px){.links{display:none}nav .btn:first-of-type{margin-left:auto}}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px}
+.skip:focus{left:12px}
+.menu{display:none;width:44px;height:44px;border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;align-items:center;justify-content:center;padding:0}
+.menu span,.menu span::before,.menu span::after{display:block;width:18px;height:2px;background:currentColor;position:relative;transition:transform .2s}
+.menu span::before,.menu span::after{content:"";position:absolute;left:0}
+.menu span::before{top:-6px}.menu span::after{top:6px}
+nav.open .menu span{background:transparent}
+nav.open .menu span::before{transform:translateY(6px) rotate(45deg)}
+nav.open .menu span::after{transform:translateY(-6px) rotate(-45deg)}
+@media(max-width:1000px){
+  .menu{display:inline-flex}
+  nav .btn{margin-left:auto}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;margin:0;
+    background:var(--bg);border-bottom:1px solid var(--rule);padding:6px max(5vw,16px) 14px;box-shadow:0 12px 24px rgb(0 0 0 / .08)}
+  nav.open .links{display:flex}
+  .links a{padding:13px 4px;border-bottom:1px solid var(--rule);border-radius:0}
+  .links a:hover{background:none}
+  .links a[aria-current]{box-shadow:none;color:var(--red)}
+  .links .sep{display:none}
+}
+@media(prefers-reduced-motion:reduce){.menu span::before,.menu span::after{transition:none}}
 
 /* hero */
 .hero{background:var(--pale)}
@@ -215,14 +236,17 @@ footer a:hover{color:var(--ink)}
 </head>
 <body>
 
+<a class="skip" href="#top">Skip to content</a>
 <header>
-<nav aria-label="Main">
+<nav aria-label="Main" id="nav">
   <a class="logo" href="#top"><i aria-hidden="true"></i>Tapnaut</a>
-  <div class="links">
-    <a href="#how">How it works</a><a href="#agents">AI agents</a><a href="#formats">Test files</a><a href="#explore">Explore</a><a href="#demo">Real run</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+  <div class="links" id="navlinks">
+    <a href="#how">How it works</a><a href="#explore">Explore</a><a href="#demo">Real run</a><a href="#agents">AI agents</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="docs/">Docs</a><a href="https://github.com/mukeshkharita/tapnaut-examples">Examples</a>
   </div>
-  <a class="btn alt" href="docs/">Docs</a>
   <a class="btn" href="#install">Install</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav>
 </header>
 
@@ -489,6 +513,21 @@ $('replay').addEventListener('click',()=>{clearTimeout(timer); paused=false; $('
 $('pause').addEventListener('click',e=>{ paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; clearTimeout(timer); if(!paused) tick(); });
 addEventListener('resize',()=>{ const last = run[i-1]; if(last) place(last.t); });
 if(still){ showAll(); } else { tick(); }
+
+/* ---------- navigation: phone menu, and the section you're reading ---------- */
+const nav = $('nav'), menu = nav.querySelector('.menu');
+function setMenu(open){ nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); }
+menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+$('navlinks').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
+const spy = [...nav.querySelectorAll('.links a[href^="#"]')];
+const shown = new Map();
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => shown.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0));
+  const best = [...shown].sort((a, b) => b[1] - a[1])[0];
+  spy.forEach(a => (best && best[1] > 0 && a.hash === '#' + best[0]) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}, {rootMargin: '-80px 0px -45% 0px', threshold: [0, .25, .5, .75, 1]});
+spy.forEach(a => { const s = document.querySelector(a.hash); if (s) io.observe(s); });
 
 /* ---------- code blocks ---------- */
 const C = s => `<span class="c">${s}</span>`, K = s => `<span class="k">${s}</span>`, S = s => `<span class="s">${s}</span>`;
