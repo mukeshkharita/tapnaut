@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tapnaut: agentic testing for mobile apps</title>
-<meta name="description" content="Write a goal in plain language and an AI agent tests your Android app on an emulator, with a screenshot of every step. Open source. Works in Claude Code, Codex and CI.">
+<meta name="description" content="Write a goal in plain language and an AI agent tests your Android or iPhone app on an emulator or simulator, with a screenshot of every step. Open source. Works in Claude Code, Codex and CI.">
 <link rel="canonical" href="https://mukeshkharita.github.io/tapnaut/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#e3120b">
@@ -169,6 +169,9 @@ ol.steps{list-style:none;margin:0;padding:8px 0;min-height:248px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .tabs button{min-height:44px;padding:0 14px;border:0;border-radius:6px 6px 0 0;background:#1b2930;color:#a9b6bd;font:500 14px Inter;cursor:pointer}
 .tabs button[aria-selected=true]{background:#0a1115;color:#fff}
+.gtabs{margin:6px 0 4px}
+.gtabs button{border-radius:99px;background:var(--card);color:var(--mute);border:1px solid var(--rule);font-size:15px;padding:0 18px}
+.gtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs .copy{margin-left:auto;border-radius:6px;background:transparent;border:1px solid #2e434d;color:#e9eef1}
 pre{margin:0;background:#0a1115;border-radius:0 8px 8px 8px;padding:18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d5e2e8;min-height:260px;overflow-x:auto}
 pre .k{color:#ff7a70}pre .s{color:#8fd0ef}pre .c{color:#6c818b}
@@ -263,11 +266,11 @@ footer a:hover{color:var(--ink)}
 <section class="band hero">
 <div class="wrap hgrid">
   <div>
-    <span class="tab">Open source · Android today, iOS next</span>
+    <span class="tab">Open source · Android and iPhone</span>
     <h1>Describe the journey. An agent tests your app.</h1>
-    <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
+    <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, or an iPhone simulator, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
     <div class="cta"><a class="btn" href="#install">Install</a><a class="btn alt" href="docs/">Read the docs</a><a class="btn alt" href="#demo">See a real run</a></div>
-    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span></div>
+    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span><span>iPhone and iPad simulators</span></div>
   </div>
 
   <div class="stage">
@@ -320,7 +323,7 @@ footer a:hover{color:var(--ink)}
 <div class="wrap igrid">
   <div>
     <h2>Install</h2>
-    <p>Tapnaut needs Python 3.11 or later and Android platform tools (<code>adb</code>) with an emulator running or a phone with USB debugging on.</p>
+    <p>Tapnaut needs Python 3.11 or later. For Android: platform tools (<code>adb</code>) with an emulator running or a phone with USB debugging on. For iPhone and iPad: a Mac with Xcode and a booted simulator, then <code>tapnaut ios setup</code> once.</p>
     <p>AI goals use the Claude API with your own key. Scripted tests need no key at all.</p>
     <ol>
       <li>Install the CLI.</li>
@@ -392,8 +395,12 @@ footer a:hover{color:var(--ink)}
 
 <section class="band demo" id="demo">
 <div class="wrap">
-  <h2>A real run: Wikipedia on Android</h2>
-  <p class="lead">The open-source Wikipedia app, downloaded from F-Droid and tested on an Android 14 emulator in GitHub Actions. These are the screenshots Tapnaut took at each step.</p>
+  <h2>Real runs, real screenshots</h2>
+  <div class="tabs gtabs" role="tablist" aria-label="Real runs">
+    <button type="button" role="tab" aria-selected="true" data-g="d" data-i="0">Android · Wikipedia</button>
+    <button type="button" role="tab" aria-selected="false" data-g="d" data-i="1">iPhone · Sample Shop</button>
+  </div>
+  <p class="lead" id="gallead"></p>
   <div class="gal" id="gal"></div>
   <p class="note" id="galnote"></p>
 </div>
@@ -412,7 +419,7 @@ footer a:hover{color:var(--ink)}
     <h2>Runs in your pipeline</h2>
     <p>Test files are YAML next to your code, reviewed like any other change. Exit codes tell CI what happened: 0 passed, 1 the app failed, 2 a setup problem.</p>
     <ul>
-      <li>Any CI that can start an Android emulator; GitHub Actions shown here</li>
+      <li>Any CI that can start an Android emulator, or a macOS runner for iPhone simulators; GitHub Actions shown here</li>
       <li>Reports as HTML, JSON and JUnit XML, plus a video</li>
       <li>Secrets come from environment variables; the AI only sees placeholders</li>
     </ul>
@@ -626,7 +633,7 @@ function show(g, n){
   $(id).innerHTML = arr[n];
   document.querySelectorAll(`[role=tab][data-g="${g}"]`).forEach(b => b.setAttribute('aria-selected', b.dataset.i == n));
 }
-document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.g, +b.dataset.i)));
+document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => b.dataset.g === 'd' ? showRun(+b.dataset.i) : show(b.dataset.g, +b.dataset.i)));
 show('i',0); show('c',0);
 document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($(btn.dataset.copy).textContent); btn.textContent = 'Copied'; }
@@ -649,10 +656,17 @@ const tools = [
 $('tools').innerHTML = tools.map(([n,d]) => `<div><code>${n}</code>${d}</div>`).join('');
 
 /* ---------- real run gallery (filled from demo/run.json when present) ---------- */
-fetch('demo/run.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-  $('gal').innerHTML = d.steps.map(s => `<figure><img src="demo/${esc(s.image)}" alt="${esc(s.alt)}" loading="lazy" width="540" height="1200"><figcaption><b>Step ${s.n}</b>${esc(s.caption)}</figcaption></figure>`).join('');
-  $('galnote').textContent = d.note || '';
-}).catch(() => { $('galnote').textContent = 'Screenshots from the latest run will appear here.'; });
+const runs = ['demo', 'demo-ios'];
+function showRun(n){
+  const dir = runs[n];
+  document.querySelectorAll('[role=tab][data-g="d"]').forEach(b => b.setAttribute('aria-selected', b.dataset.i == n));
+  fetch(dir + '/run.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    $('gallead').textContent = d.lead || '';
+    $('gal').innerHTML = d.steps.map(s => `<figure><img src="${dir}/${esc(s.image)}" alt="${esc(s.alt)}" loading="lazy" width="540" height="1200"><figcaption><b>Step ${s.n}</b>${esc(s.caption)}</figcaption></figure>`).join('');
+    $('galnote').textContent = d.note || '';
+  }).catch(() => { $('galnote').textContent = 'Screenshots from the latest run will appear here.'; });
+}
+showRun(0);
 
 /* ---------- features ---------- */
 const ic = {
@@ -683,9 +697,9 @@ $('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?
 
 /* ---------- faq ---------- */
 const faqs = [
-  ['Does it work on iPhone and iPad?','Not yet. Tapnaut runs on Android phones, tablets and emulators today. iOS support is the next big piece of work. If your app is React Native, Flutter or Kotlin Multiplatform, you can test its Android build now.'],
+  ['Does it work on iPhone and iPad?','Yes, on the iPhone and iPad simulators that come with Xcode, on a Mac or a macOS CI runner: the same test files, scripted steps and exploring. Run <code>tapnaut ios setup</code> once, then add <code>--platform ios</code>. Real iPhones are planned. See the <a href="docs/ios.html">iOS guide</a>.'],
   ['Do I have to write tests first?','No. Run <code>tapnaut explore</code> with your app\'s package name and the agent explores it on its own, then reports what it found with steps to reproduce. Save the routes it found as tests when you want them in CI.'],
-  ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
+  ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s and iOS\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
   ['What does the AI cost?','AI goals call the Claude API with your key, roughly 10 to 25 requests for a first run. Once a run passes, its route is replayed without AI. Scripted steps never call the AI.'],
   ['How do you stop flaky results?','The AI chooses actions, but pass and fail are decided by Tapnaut\'s code reading the screen. Each step waits for the app to settle, and a changed route is only kept after you approve it.'],
   ['Can Claude Code or Codex use it without me asking?','Yes, once set up. The instructions <code>tapnaut init</code> writes (CLAUDE.md and AGENTS.md) tell the agent to run your tests after it changes the app, and to show you the failing step and screenshots.'],

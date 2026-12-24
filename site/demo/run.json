@@ -37,5 +37,6 @@
       "caption": "The article: the check finds \"Yamuna\" on screen. The test passed in 90 s"
     }
   ],
-  "note": "Scripted test, no AI: the open-source Wikipedia app on an Android 14 emulator in GitHub Actions, 23 December 2026. Screenshots exactly as Tapnaut saved them."
+  "note": "Scripted test, no AI: the open-source Wikipedia app on an Android 14 emulator in GitHub Actions, 23 December 2026. Screenshots exactly as Tapnaut saved them.",
+  "lead": "The open-source Wikipedia app, downloaded from F-Droid and tested on an Android 14 emulator in GitHub Actions. These are the screenshots Tapnaut took at each step."
 }

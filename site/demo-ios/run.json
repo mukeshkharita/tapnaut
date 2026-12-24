@@ -1,0 +1,42 @@
+{
+  "lead": "A small SwiftUI shop app tested on an iPhone simulator (iOS 26.2) on a GitHub macOS runner. These are the screenshots Tapnaut took at each step.",
+  "steps": [
+    {
+      "n": 1,
+      "image": "step-1.jpg",
+      "alt": "Screenshot: The shop: Tapnaut taps \"Classic tee\"",
+      "caption": "The shop: Tapnaut taps \"Classic tee\""
+    },
+    {
+      "n": 2,
+      "image": "step-2.jpg",
+      "alt": "Screenshot: \"Add to cart\" stays grey until a size is chosen; it taps \"M\"",
+      "caption": "\"Add to cart\" stays grey until a size is chosen; it taps \"M\""
+    },
+    {
+      "n": 3,
+      "image": "step-3.jpg",
+      "alt": "Screenshot: Size M is selected; it taps \"Add to cart\"",
+      "caption": "Size M is selected; it taps \"Add to cart\""
+    },
+    {
+      "n": 4,
+      "image": "step-4.jpg",
+      "alt": "Screenshot: The cart: the check finds the total $28.95 (price plus shipping)",
+      "caption": "The cart: the check finds the total $28.95 (price plus shipping)"
+    },
+    {
+      "n": 5,
+      "image": "step-5.jpg",
+      "alt": "Screenshot: After \"Place order\": the check finds \"Order #A1042 is confirmed\". Passed",
+      "caption": "After \"Place order\": the check finds \"Order #A1042 is confirmed\". Passed"
+    },
+    {
+      "n": 6,
+      "image": "step-6.jpg",
+      "alt": "Screenshot: A second test types \"xyz\" with the iPhone keyboard: \"No products found\". Passed",
+      "caption": "A second test types \"xyz\" with the iPhone keyboard: \"No products found\". Passed"
+    }
+  ],
+  "note": "Scripted tests, no AI: the Sample Shop app from the public tapnaut-examples repository, 24 December 2026. Screenshots exactly as Tapnaut saved them."
+}
