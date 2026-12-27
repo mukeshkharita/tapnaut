@@ -70,7 +70,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html" class=on aria-current=page>Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html" class=on aria-current=page>Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
 <main id="content"><h1 id="troubleshooting">Troubleshooting</h1>
 <table>
 <thead>
@@ -119,6 +119,18 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <tr>
 <td>YAML error on a check with <code>#</code></td>
 <td>Quote it: <code>check: "Order #A1042"</code></td>
+</tr>
+<tr>
+<td>A call between two emulators never connects</td>
+<td>Each emulator is behind its own NAT, so WebRTC needs a TURN relay. Run with <code>--relay</code> (or <code>tapnaut relay start</code>) and point the app at <code>TAPNAUT_TURN_URL</code> / <code>_USERNAME</code> / <code>_PASSWORD</code>; see <a href="writing-tests.html#calls-between-emulators-turn-relay">Calls between emulators</a></td>
+</tr>
+<tr>
+<td>A phone stayed offline after Tapnaut was stopped mid-test</td>
+<td><code>adb shell cmd connectivity airplane-mode disable</code>, then <code>adb shell svc wifi enable</code> and <code>svc data enable</code></td>
+</tr>
+<tr>
+<td>A test is red in CI now and then for no app bug</td>
+<td><code>--retries 1</code> re-runs it; it's reported as flaky, and JUnit marks it <code>flakyFailure</code></td>
 </tr>
 </tbody>
 </table>

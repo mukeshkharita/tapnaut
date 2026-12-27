@@ -70,7 +70,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html" class=on aria-current=page>Security</a><a href="changelog.html">Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html" class=on aria-current=page>Security</a><a href="changelog.html">Changelog</a></details></nav>
 <main id="content"><h1 id="security">Security</h1>
 <p>Tapnaut drives real apps on real devices, holds test credentials, and sends screen
 content to an AI model. This page says what it protects, how, and what is still open.</p>
@@ -128,6 +128,18 @@ this repository (Security tab → Report a vulnerability). We aim to reply withi
   connection. adb forwards it to <code>127.0.0.1</code> only.
 - Password fields are dumped without their text and are never typed through it (adb types them).
 - It is built from source in CI; no prebuilt binary is kept in the repository.</p>
+<p><strong>HTTP steps (<code>request</code>, <code>check_request</code>, <code>setup</code>, <code>teardown</code>)</strong>
+- They reach only hosts the person running Tapnaut allows: localhost by default, more with
+  <code>--allow-host</code>. A test file can't add hosts, so a test from a pull request can't send requests
+  (or secrets) elsewhere.
+- Redirects to a host that isn't allowed are refused; requests to localhost never go through a proxy.
+- Only http and https; responses are read up to 1 MB.
+- Secrets in URLs, headers and bodies are <code>{{NAME}}</code> placeholders filled at send time, and redacted
+  from the report. Log checks can't search for secrets.</p>
+<p><strong>TURN relay (<code>tapnaut relay</code>, <code>--relay</code>)</strong>
+- Listens on 127.0.0.1 unless <code>--host</code> says otherwise; relays only for clients that sign in with
+  its credentials (a new random password each run, unless given), at most 64 allocations.
+- <code>tapnaut relay start</code> keeps its credentials in <code>~/.tapnaut/relay.json</code>, readable only by you.</p>
 <p><strong>Files and reports</strong>
 - Test files are parsed with <code>yaml.safe_load</code>.
 - Report folder names are sanitised; every value in the HTML report is escaped.

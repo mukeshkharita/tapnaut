@@ -70,11 +70,81 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html" class=on aria-current=page>Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html" class=on aria-current=page>Changelog</a></details></nav>
 <main id="content"><h1 id="changelog">Changelog</h1>
 <p>All notable changes are listed here. Versions follow <a href="https://semver.org">semantic versioning</a>.</p>
-<h2 id="021-2026-12-24">0.2.1 (2026-12-24)</h2>
+<h2 id="unreleased">Unreleased</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li><code>long_press</code> step (<code>long_press: Bob</code>, or <code>{text: Bob, seconds: 2}</code>): press and hold, for menus apps
+  hide behind a long press. AI goals can long-press too, and <code>explore --explorer crawl</code> long-presses
+  each long-clickable element once (not those on the avoid list). Android and iOS; the sample app has
+  a long-press menu on cart lines (#20).</li>
+<li>App lifecycle steps: <code>home</code>, <code>open_recents</code>, <code>stop_app</code> (swipes the app away in recent apps, so it
+  still gets push messages; <code>{force: true}</code> force-stops it) and <code>kill_app</code> (Home, then the process ends
+  as on low memory, checked; <code>{force: true}</code> for a foreground service), on the step's phone;
+  <code>launch_app</code> brings the app back. The sample app (<code>--fake</code>) supports them (#22).</li>
+<li><code>network</code> step: <code>off</code> (airplane mode), <code>on</code>, <code>normal</code>, <code>{wifi: off}</code>, <code>{data: off}</code>, and on Android
+  emulators <code>{delay, jitter, speed: 3g, loss}</code> (loss through netem, with root). The phone's original
+  settings come back when the test ends, even after a failure, with a warning in the report if they
+  can't; <code>off</code> is refused on adb-over-Wi-Fi phones. iOS simulators share the Mac's network (#24).</li>
+<li>Lock screen steps: <code>lock</code> (<code>{idle: true}</code> forces Doze), <code>wake</code> (screen on, still locked), <code>unlock</code>
+  (<code>{pin: "{{PHONE_PIN}}"}</code> from a secret) and <code>check_locked</code>. Emulators get a swipe lock screen for
+  the test; real phones are only locked with their PIN and their settings never change; everything is
+  restored when the test ends. <code>grant_permissions</code> also allows full-screen intents (#32).</li>
+<li>Log checks: <code>check_log</code> (a line of the app's log since the test started matches a regular
+  expression, waiting up to <code>timeout</code>) and <code>check_log_absent</code>; the line found is in the report.
+  <code>text</code>, <code>count</code>, <code>tag</code>, <code>level</code> and <code>since: last</code>; <code>check_log_absent</code> with a timeout watches that
+  long; a failure shows the app's last lines. Android logcat streamed from the test's start by the
+  app's user id; iOS simulator log by its process (#25).</li>
+<li><code>check_moving</code> / <code>check_still</code>: an element or screen region changes over a few seconds and isn't
+  one solid colour (live video, not frozen or black), or doesn't change; <code>check_not_blank</code>. The
+  frames and the change per pair are in the report; all black is told apart (no video, or a secure
+  window); <code>frames</code>, <code>threshold</code>, <code>min_changes</code>. Adds Pillow as a dependency (#26).</li>
+<li>Backend steps: <code>request</code> and <code>check_request</code> (status, <code>json_path</code> with <code>equals</code>/<code>pattern</code>, or a
+  body pattern), and a test's <code>setup</code> / <code>teardown</code> lists (teardown runs even after a failure).
+  Only localhost unless <code>--allow-host</code>; test files can't add hosts; redirects elsewhere are
+  refused. <code>save:</code> keeps values from answers as <code>${name}</code>; <code>exists</code>, <code>count</code>, <code>contains</code> and <code>[*]</code>;
+  <code>10.0.2.2</code> means this computer; flows in setup/teardown; auth headers masked in reports (#31).</li>
+<li><code>tapnaut run --retries N</code>: re-runs a test that fails or errors; one that passes on a retry is
+  reported as flaky (report, summary, JUnit <code>flakyFailure</code> / <code>rerunFailure</code>), every attempt keeps
+  its report; <code>--fail-on-flaky</code> fails the run anyway. Only app failures are retried by default
+  (<code>--retry-errors</code>, <code>--retry-crashes</code>); a test file can set <code>retries:</code>; the summary counts passed, flaky
+  and failed (#29).</li>
+<li>Different builds per phone in one test: <code>--app-file alice=old.apk</code>, or <code>builds: {alice: ...}</code> in the
+  test file (<code>${VAR}</code> from the environment; literal paths inside the project; .apk/.app checked). An
+  older build may replace a newer one (uninstall and install when Android refuses, unless
+  <code>reset_app: false</code>); reinstalls only for a different file (SHA-256); the report and JUnit show
+  each phone's device, build, version and hash (#21).</li>
+<li>Android and iOS phones in one test: <code>platforms: {bob: ios}</code>, <code>app: {android: ..., ios: ...}</code>, and
+  <code>--device bob=ios:UDID</code>; the report shows each phone's device; AI paths are saved per platform
+  (<code>checkout.ios.json</code>), and <code>tapnaut heal --platform ios</code> reviews them (#28).</li>
+<li>Notification steps (Android): <code>notification: {check: ...}</code> (with its buttons in the report),
+  <code>{tap: Answer, text: ...}</code> or <code>{open: ...}</code> in the notification shade, and
+  <code>check_notification_absent</code>; each waits up to <code>timeout</code>. Inline replies (<code>{tap: Reply, type: ...}</code>),
+  <code>{open: true, text: ...}</code>, <code>pattern</code>, <code>any_app</code>, the newest match first, and a permission / Do Not
+  Disturb hint when there are none. iOS simulators: Notification Center, and a <code>push</code> step
+  (<code>simctl push</code>) (#23).</li>
+<li>A built-in TURN relay (pure Python, UDP) for calls between emulators or simulators on one computer:
+  <code>tapnaut relay start|stop|status|run</code>, and <code>tapnaut run --relay</code>, which sets <code>TAPNAUT_TURN_URL</code>,
+  <code>_USERNAME</code>, <code>_PASSWORD</code> (iOS apps get them at launch). Checked against the aioice TURN client.
+  The report shows the relay and what it did (allocations, data relayed); a failed test gets its log
+  (<code>relay.txt</code>: did the app even try?); <code>relay start</code> says when the port is taken (#30).</li>
+<li>Browser phones: <code>platforms: {bob: web}</code> with <code>web: {url, viewport, permissions, fake_media}</code> puts a
+  web app and a mobile app in one test. Chromium via Playwright (<code>pip install "tapnaut[web]"</code>), the
+  same steps, a fresh context per test, fake camera and microphone, video and console log; <code>css:</code>
+  targets; uncaught page errors fail the test (console errors with <code>fail_on_console_error</code>); dialogs
+  accepted; docs/web.md (#27).</li>
+<li><code>check_moving: {id: ...}</code> finds elements the element list leaves out, such as a video surface with
+  an id but no text (Android, iOS, web).</li>
+</ul>
 <h3 id="fixed">Fixed</h3>
+<ul>
+<li>In a test with phones, <code>launch_app</code> relaunched the app on every phone; it now relaunches it on
+  the step's phone only.</li>
+</ul>
+<h2 id="021-2026-12-24">0.2.1 (2026-12-24)</h2>
+<h3 id="fixed_1">Fixed</h3>
 <ul>
 <li>iOS: a screen read that times out is retried once instead of ending the run, and WebDriverAgent
   is told not to wait for the app to be idle or for animations before reading the screen (that wait
@@ -84,7 +154,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <h2 id="020-2026-12-24">0.2.0 (2026-12-24)</h2>
 <p>iPhone and iPad simulators work end to end, and the demo needs no API key. 0.1.1 was never
 published to PyPI; its fixes (below) are in this release.</p>
-<h3 id="fixed_1">Fixed</h3>
+<h3 id="fixed_2">Fixed</h3>
 <ul>
 <li>iOS: <code>tapnaut ios setup</code> builds WebDriverAgent v16.12.10, the newest release that builds with
   Xcode 26.3 (it built v9.9.0 from May 2025, which doesn't); <code>TAPNAUT_WDA_VERSION</code> picks another
@@ -94,7 +164,7 @@ published to PyPI; its fixes (below) are in this release.</p>
 <li>Explore: iOS list rows (a cell whose text is a child with the same frame) are no longer reported
   as controls without a label (#17).</li>
 </ul>
-<h3 id="added">Added</h3>
+<h3 id="added_1">Added</h3>
 <ul>
 <li><code>tapnaut demo</code> works without an API key: it runs the same checkout as scripted steps (and still
   catches the <code>--bug</code> cart-total bug); with a key it uses the AI agent as before (<code>--ai</code>/<code>--no-ai</code>
@@ -109,7 +179,7 @@ published to PyPI; its fixes (below) are in this release.</p>
   all 5 screens and tried every control.</li>
 </ul>
 <h2 id="011-2026-12-24-not-published-to-pypi">0.1.1 (2026-12-24, not published to PyPI)</h2>
-<h3 id="fixed_2">Fixed</h3>
+<h3 id="fixed_3">Fixed</h3>
 <ul>
 <li>Links on the PyPI page and in the README point at the documentation on the website
   (https://mukeshkharita.github.io/tapnaut/docs/); in 0.1.0 they pointed at a GitHub repository
@@ -139,7 +209,7 @@ helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
     a system dialog that takes the focus for a moment can't swallow it.</li>
 <li>Each step in report.json has <code>observe_seconds</code>: how much of its time went to reading the screen.</li>
 </ul>
-<h3 id="added_1">Added</h3>
+<h3 id="added_2">Added</h3>
 <ul>
 <li>iPhone and iPad simulators, on a Mac: <code>--platform ios</code> for <code>run</code> and <code>explore</code>, <code>tapnaut ios
   setup</code> (builds WebDriverAgent, a pinned version, once), <code>.app</code> installs, app data reset, permission
@@ -192,7 +262,7 @@ helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
 <li>Waits and timeouts are measured in real seconds.</li>
 <li>Screen reads take one adb call when the helper isn't available.</li>
 </ul>
-<h3 id="fixed_3">Fixed</h3>
+<h3 id="fixed_4">Fixed</h3>
 <ul>
 <li>Text typed into a field (including search boxes) no longer satisfies a check.</li>
 <li>A pop-up is not tapped a second time while it is still closing.</li>

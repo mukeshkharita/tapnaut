@@ -70,7 +70,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html" class=on aria-current=page>Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html" class=on aria-current=page>Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
 <main id="content"><h1 id="command-line">Command line</h1>
 <pre><code>tapnaut run TARGET      run test files on a device
 tapnaut devices         list connected Android devices
@@ -101,17 +101,47 @@ tapnaut --version
 <tr>
 <td><code>--device SERIAL</code></td>
 <td>first connected</td>
-<td>adb serial of the device or emulator, or a simulator's UDID</td>
+<td>adb serial of the device or emulator, or a simulator's UDID. Tests with phones: <code>--device alice=emulator-5554</code>, and <code>--device bob=ios:UDID</code> for a phone on another platform</td>
 </tr>
 <tr>
 <td><code>--app-file APK</code></td>
 <td></td>
-<td>Install this <code>.apk</code> first (with all runtime permissions granted)</td>
+<td>Install this <code>.apk</code> (or <code>.app</code>) first, with all runtime permissions granted. Tests with phones: a build per phone, <code>--app-file alice=old.apk --app-file bob=app-debug.apk</code></td>
 </tr>
 <tr>
 <td><code>--junit PATH</code></td>
 <td></td>
 <td>Also write JUnit XML results, for CI</td>
+</tr>
+<tr>
+<td><code>--retries N</code></td>
+<td><code>0</code></td>
+<td>Re-run a test that fails or errors up to N more times (at most 5). One that passes on a retry is reported as <strong>flaky</strong>; every attempt keeps its report, and JUnit marks it with <code>flakyFailure</code> (or <code>rerunFailure</code> when no attempt passed), as Maven Surefire and Gradle do</td>
+</tr>
+<tr>
+<td><code>--fail-on-flaky</code></td>
+<td></td>
+<td>With <code>--retries</code>: fail the run (exit code 1) if any test was flaky</td>
+</tr>
+<tr>
+<td><code>--retry-errors</code></td>
+<td></td>
+<td>With <code>--retries</code>: also re-run tests that ended in a setup error (no device...). By default only app failures are retried</td>
+</tr>
+<tr>
+<td><code>--retry-crashes</code></td>
+<td></td>
+<td>With <code>--retries</code>: also re-run tests where the app crashed. By default a crash is never retried: a crash isn't flakiness</td>
+</tr>
+<tr>
+<td><code>--relay</code></td>
+<td></td>
+<td>Run a TURN relay for this run (calls between emulators); sets <code>TAPNAUT_TURN_URL</code>, <code>_USERNAME</code>, <code>_PASSWORD</code></td>
+</tr>
+<tr>
+<td><code>--allow-host HOST</code></td>
+<td>localhost only</td>
+<td>A host the tests' <code>request</code> / <code>check_request</code> steps may reach (repeat for more)</td>
 </tr>
 <tr>
 <td><code>--out DIR</code></td>

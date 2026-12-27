@@ -70,7 +70,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html" class=on aria-current=page>CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html" class=on aria-current=page>CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
 <main id="content"><h1 id="running-in-ci">Running in CI</h1>
 <h2 id="github-actions">GitHub Actions</h2>
 <pre><code class="language-yaml">name: Mobile tests
@@ -125,7 +125,21 @@ Treat <code>1</code> as a product bug and <code>2</code> as an infrastructure pr
 </ul>
 <h2 id="secrets-in-ci">Secrets in CI</h2>
 <p>Store test credentials as CI secrets and pass them as environment variables with the names the
-tests declare. They never appear in reports or logs written by Tapnaut.</p></main></div>
+tests declare. They never appear in reports or logs written by Tapnaut.</p>
+<h2 id="retries-and-flaky-tests">Retries and flaky tests</h2>
+<p>Tests with several phones are slower and more sensitive to the machine than single-phone tests.
+<code>tapnaut run tests/ --retries 1</code> re-runs a test that fails; one that passes on the retry is reported
+as <strong>flaky</strong> ("11 passed, 1 flaky, 0 failed"), keeps every attempt's report and video, and JUnit marks
+it with <code>flakyFailure</code> as Maven Surefire and Gradle do, so CI dashboards count it. The run still
+passes; add <code>--fail-on-flaky</code> to fail it. Only app failures are retried: setup errors need
+<code>--retry-errors</code>, and crashes are never retried unless <code>--retry-crashes</code>. A test file can set its own
+<code>retries:</code> (0 for a test that must never be flaky).</p>
+<h2 id="compatibility-tests-last-release-against-the-new-build">Compatibility tests: last release against the new build</h2>
+<p>Keep the last release's APK as a CI artifact (or download it from your release page) and run the
+compatibility tests with both builds:</p>
+<pre><code class="language-yaml">- run: tapnaut run e2e/compat --app-file alice=release.apk --app-file bob=app/build/outputs/apk/debug/app-debug.apk
+</code></pre>
+<p>or name them in the test file with <code>builds: {alice: "${LAST_RELEASE_APK}"}</code> and set the variable in CI.</p></main></div>
 <script>
 {
 const top = document.querySelector('.top'), menu = top.querySelector('.menu');

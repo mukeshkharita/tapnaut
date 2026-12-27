@@ -30,6 +30,7 @@ PAGES = [
     ("docs/explore.md", "explore.html", "Exploring an app"),
     ("docs/logging-in.md", "logging-in.html", "Logging in"),
     ("docs/ios.md", "ios.html", "iPhone and iPad"),
+    ("docs/web.md", "web.html", "Browser phones"),
     ("docs/cli.md", "cli.html", "Command line"),
     ("docs/agents-and-mcp.md", "agents-and-mcp.html", "Coding agents and MCP"),
     ("integrations/codex/README.md", "codex.html", "Codex"),

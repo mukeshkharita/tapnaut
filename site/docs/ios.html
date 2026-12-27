@@ -70,7 +70,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   <a class="btn" href="../#install">Install</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span></button>
 </nav></header>
-<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html" class=on aria-current=page>iPhone and iPad</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
+<div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html" class=on aria-current=page>iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html">Changelog</a></details></nav>
 <main id="content"><h1 id="iphone-and-ipad-simulators">iPhone and iPad (simulators)</h1>
 <p>Tapnaut tests iOS apps on the iPhone and iPad simulators that come with Xcode, on a Mac. The same
 test files work: scripted steps, AI goals and <code>tapnaut explore</code>.</p>
@@ -150,11 +150,55 @@ WebDriverAgent on the simulator, which takes up to a minute; later steps are fas
 <td><code>screenrecord</code></td>
 <td><code>simctl io recordVideo</code></td>
 </tr>
+<tr>
+<td><code>long_press</code></td>
+<td>a press held in place (helper, or <code>input swipe x y x y ms</code>)</td>
+<td>WebDriverAgent <code>touchAndHold</code></td>
+</tr>
+<tr>
+<td><code>home</code> / <code>stop_app</code> / <code>kill_app</code></td>
+<td>Home key; recents + swipe away; Home + <code>am kill</code></td>
+<td>Home button; <code>simctl terminate</code> (iOS has no "stopped state": a closed app still gets pushes)</td>
+</tr>
+<tr>
+<td><code>lock</code> / <code>wake</code> / <code>unlock</code></td>
+<td>sleep / wake keys, <code>wm dismiss-keyguard</code>, PIN from a secret</td>
+<td>WebDriverAgent lock / one press of Home / unlock (no passcode)</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td>Wi-Fi and data off/on; delay and speed on emulators</td>
+<td>not possible: a simulator shares the Mac's network</td>
+</tr>
+<tr>
+<td><code>notification</code></td>
+<td>the notification shade and <code>dumpsys notification</code></td>
+<td>not yet</td>
+</tr>
+<tr>
+<td><code>check_log</code></td>
+<td>logcat, by the app's user id</td>
+<td>the simulator's log, by the app's process (<code>os_log</code>/<code>Logger</code>/<code>NSLog</code>, not <code>print</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>Labels come from accessibility, as on Android: SwiftUI <code>Text</code> and <code>Button</code> titles, and
 <code>.accessibilityLabel(...)</code> / <code>.accessibilityIdentifier(...)</code>. Give icon-only buttons a label: screen
 readers need it too, and <code>tapnaut explore</code> reports controls without one.</p>
+<h2 id="android-and-iphone-in-one-test">Android and iPhone in one test</h2>
+<p>A test with phones can put an iPhone simulator and an Android emulator together, e.g. an iPhone
+calling an Android phone. Give each phone's platform and the app's id on each:</p>
+<pre><code class="language-yaml">app: {android: com.example.calls, ios: com.example.Calls}
+phones: [alice, bob]
+platforms: {alice: ios, bob: android}
+</code></pre>
+<p>It runs on a Mac with Xcode and the Android SDK (Apple Silicon Macs run arm64 emulator images).
+Pick devices with <code>--device alice=ios:&lt;UDID&gt; --device bob=emulator-5554</code>, and builds per phone with
+<code>--app-file alice=Calls.app --app-file bob=app-debug.apk</code>. The two reach your computer differently: the
+simulator as <code>localhost</code>, the emulator as <code>10.0.2.2</code>, so give each build the right backend URL; calls
+between them can use <a href="writing-tests.html#calls-between-emulators-turn-relay">the TURN relay</a>. The report
+shows each phone's device and video. AI tests save their paths per platform (<code>checkout.ios.json</code>
+next to <code>checkout.json</code>), since the same goal takes different taps on each.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>
 <thead>
