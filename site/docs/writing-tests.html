@@ -517,9 +517,12 @@ app is fine. <code>stop_app: true</code> closes it the way users do, which doesn
 </code></pre>
 <p>Check the app's own "offline" state rather than waiting a fixed time: the emulator's DNS keeps
 answering for a few seconds after the network goes.
-- On Android, notification checks read <code>dumpsys notification</code> (with the screen off too), and taps
-  happen in the notification shade. On iOS simulators, Tapnaut opens Notification Center and reads
-  it; iOS doesn't say which app posted a notification there, so match on its text. A button on an
+- On Android, Tapnaut's on-device helper reads notifications through a notification listener and
+  presses their buttons directly (also replies), so it works with the screen off or locked, without
+  opening the shade. The listener is allowed only while Tapnaut runs. Without the helper, checks read
+  <code>dumpsys notification</code> and taps happen in the notification shade. On iOS simulators, Tapnaut reads a banner showing over the app
+  in place, and otherwise opens Notification Center; iOS doesn't say which app posted a notification,
+  so match on its text. A button on an
   iOS notification is reached by long-pressing it.
 - No notification at all? On Android 13+ the app needs the notification permission
   (<code>grant_permissions: true</code>), and Do Not Disturb hides them.
@@ -638,6 +641,17 @@ production server, and listens on 127.0.0.1 unless you pass <code>--host 0.0.0.0
 The report shows the relay's address and what it did during the test (allocations, data relayed).
 A failed test gets <code>relay.txt</code>: if it's empty, the app never asked the relay for anything, so look at
 how it gets its ICE servers before blaming the call code.</p>
+<h2 id="examples-of-every-step">Examples of every step</h2>
+<p>The public <a href="https://github.com/mukeshkharita/tapnaut-examples">tapnaut-examples</a> repository has small
+sample apps with something for each step, and a test for each, run in GitHub Actions:</p>
+<ul>
+<li><strong>Android</strong> (<code>android/sample-calls</code>, tests in <code>tests/android-sample</code>): notifications and replies, a
+  full-screen call over the lock screen, network, video, backend requests, lifecycle, logs, basics,
+  and a browser phone together with the Android phone.</li>
+<li><strong>iPhone</strong> (<code>ios/sample-shop</code>, tests in <code>tests/ios-sample</code>): notifications, banners and push, the
+  lock screen, lifecycle, long press, video, backend requests, basics.</li>
+<li><strong>Web</strong>: the Sample Calls web app (<code>ci/sample_backend.py</code>), used as a browser phone.</li>
+</ul>
 <h2 id="goals-ai">Goals (AI)</h2>
 <pre><code class="language-yaml">name: checkout
 app: com.example.shop

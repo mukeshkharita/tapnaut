@@ -53,6 +53,22 @@ steps:
   - check: Taj Mahal
 ```
 
+## Device steps (scripted, no AI)
+
+Beyond tap, type, swipe and check, scripted steps drive the phone around the app:
+
+- Notifications: `notification: {check: "Alice is calling"}`, `notification: {tap: Answer, text: ...}`, inline reply with `type:`, `notification: {open: true, text: ...}`, `check_notification_absent`; `push` (iOS simulator)
+- Lock screen: `lock`, `check_locked: true|false`, `wake`, `unlock` (a PIN on real phones); `lock: {idle: true}` for Doze
+- Lifecycle: `home`, `open_recents`, `stop_app` (swipe away; `{force: true}` to force-stop), `kill_app` (process death), `long_press`
+- Network (Android): `network: off|on|normal`, `{wifi: off}`, `{data: off}`, `{speed: edge, delay: 300, jitter: 50, loss: 5}`
+- Video: `check_moving`, `check_still`, `check_not_blank` (frozen, paused or black video)
+- Logs: `check_log: {text: ..., tag: ..., level: ..., since: last}`, `check_log_absent`
+- Backend: `request` (with `save:` for later `${name}` use) and `check_request` (status, `json_path`, `equals`, `pattern`, `count`); only localhost and `--allow-host` hosts
+- Several phones in one test: `phones: [alice, bob]`, then `alice: {tap: Call Bob}`; each phone can be Android, iOS or a browser (`platforms: {bob: web}`, `pip install "tapnaut[web]"`); `--relay` starts a TURN relay so calls between emulators connect
+- `tapnaut run --retries 1` reruns failures and reports flaky tests separately
+
+Full reference: https://mukeshkharita.github.io/tapnaut/docs/writing-tests.html
+
 ## Links
 
 - Package: https://pypi.org/project/tapnaut/

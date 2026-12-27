@@ -127,7 +127,10 @@ this repository (Security tab → Report a vulnerability). We aim to reply withi
   credentials are adb's shell user or root, and requires a per-session random token on each
   connection. adb forwards it to <code>127.0.0.1</code> only.
 - Password fields are dumped without their text and are never typed through it (adb types them).
-- It is built from source in CI; no prebuilt binary is kept in the repository.</p>
+- It is built from source in CI; no prebuilt binary is kept in the repository.
+- Its notification listener (for notification steps) can read every app's notifications, so it is
+  only allowed while a run needs it (<code>cmd notification allow_listener</code>) and disallowed again when the
+  run ends; it answers only the helper's own authenticated socket, by package.</p>
 <p><strong>HTTP steps (<code>request</code>, <code>check_request</code>, <code>setup</code>, <code>teardown</code>)</strong>
 - They reach only hosts the person running Tapnaut allows: localhost by default, more with
   <code>--allow-host</code>. A test file can't add hosts, so a test from a pull request can't send requests
