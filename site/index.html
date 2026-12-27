@@ -265,6 +265,16 @@ footer a:hover{color:var(--ink)}
 .fmt pre{border-radius:0;min-height:0;flex:1}
 .pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;margin-bottom:8px;background:color-mix(in srgb,var(--slate) 14%,transparent);color:var(--slate)}
 .pill.free{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.extabs{gap:8px;margin-top:22px}
+.ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:18px}
+.exd{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:20px}
+.exd h3{margin:8px 0 6px}.exd p,.exd li{color:var(--mute);font-size:15.5px}.exd ul{padding-left:20px;margin:10px 0 0}
+.exd code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc{display:flex;flex-direction:column;min-width:0}
+.exbar{background:#060a18;border-radius:12px 12px 0 0;padding:6px 6px 6px 16px}
+.exbar span{color:#9aa5c4;font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.exc pre{margin:0;border-radius:0 0 12px 12px;flex:1}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.fmt{grid-template-columns:minmax(0,1fr)}}
 .demo{background:var(--pale)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:26px}
@@ -284,7 +294,7 @@ footer a:hover{color:var(--ink)}
   <div class="links" id="navlinks">
     <a href="#how">How it works</a><a href="#explore">Explore</a><a href="#real-world">Calls &amp; devices</a><a href="#demo">Real run</a><a href="#agents">AI agents</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     <span class="sep" aria-hidden="true"></span>
-    <a href="docs/">Docs</a><a href="https://github.com/mukeshkharita/tapnaut-examples">Examples</a>
+    <a href="docs/">Docs</a><a href="#examples">Examples</a>
   </div>
   <button class="theme" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
   <a class="btn" href="#install">Install</a>
@@ -434,6 +444,22 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="rw-list" id="rw"></div>
   </div>
+</div>
+</section>
+
+<section class="band" id="examples">
+<div class="wrap">
+  <h2>Examples for everyday apps</h2>
+  <p class="lead">Pick a flow to see the test for it. Each one is a complete file you can copy and adapt: change the labels to your app's, and run it with <code>tapnaut run</code>.</p>
+  <div class="tabs gtabs extabs" role="tablist" aria-label="Examples" id="extabs"></div>
+  <div class="ex">
+    <div class="exd" id="exd"></div>
+    <div class="exc">
+      <div class="tabs exbar"><span id="exfile"></span><button type="button" class="copy" data-copy="xcode">Copy</button></div>
+      <pre id="xcode"></pre>
+    </div>
+  </div>
+  <p class="note">More in the <a href="docs/writing-tests.html">guide</a>, and in the <a href="https://github.com/mukeshkharita/tapnaut-examples">sample apps</a>, whose tests run in CI on every change.</p>
 </div>
 </section>
 
@@ -711,13 +737,225 @@ ${C('  MAJOR    Tapping "Save for later" does nothing')}
 ${C('  MAJOR    Tapping "share" does nothing')}
 ${C('  MINOR    1 control without a label')}
 ${C('report: runs/&lt;time&gt;-explore/explore.html')}`;
+/* ---------- examples ---------- */
+const EX = [
+{tab:'Sign in', file:'tests/login.yaml', pill:'free', kind:'Scripted · no AI', title:'Sign in with a test account',
+ text:'The password comes from an environment variable: it is typed into the app, never written to the report or sent to an AI.',
+ pts:['<code>dismiss</code> taps pop-ups whenever they get in the way','<code>check</code> waits for text only the signed-in screen has'],
+ code:`${K('name:')} ${S('login')}
+${K('app:')} ${S('com.example.shop')}
+${K('secrets:')} [${S('SHOPPER_PASSWORD')}]
+${K('dismiss:')} [${S('Not now')}, ${S('Maybe later')}, ${S('Got it')}]
+${K('steps:')}
+  - ${K('tap:')} ${S('Sign in')}
+  - ${K('type:')} {${K('into:')} ${S('Email')}, ${K('text:')} ${S('shopper@example.com')}}
+  - ${K('type:')} {${K('into:')} ${S('Password')}, ${K('text:')} ${S('"{{SHOPPER_PASSWORD}}"')}}
+  - ${K('hide_keyboard:')} ${S('true')}
+  - ${K('tap:')} ${S('Continue')}
+  - ${K('check:')} ${S('Welcome back')}
+    ${K('timeout:')} ${S('30')}            ${C('# a slow test server')}`},
+{tab:'Reuse a flow', file:'tests/checkout.yaml', pill:'free', kind:'Scripted · no AI', title:'Write the sign-in once, use it everywhere',
+ text:'Shared steps go in a flow file. Tests include it with <code>use</code>, and fill in its <code>${...}</code> values with <code>with</code>.',
+ pts:['Flows can include other flows','Reports list each step of the flow'],
+ code:`${C('# flows/login.yaml')}
+- ${K('type:')} {${K('into:')} ${S('Email')}, ${K('text:')} ${S("'${email}'")}}
+- ${K('type:')} {${K('into:')} ${S('Password')}, ${K('text:')} ${S('"{{SHOPPER_PASSWORD}}"')}}
+- ${K('tap:')} ${S('Sign in')}
+- ${K('check:')} ${S('Welcome')}
+
+${C('# tests/checkout.yaml')}
+${K('name:')} ${S('checkout')}
+${K('app:')} ${S('com.example.shop')}
+${K('secrets:')} [${S('SHOPPER_PASSWORD')}]
+${K('steps:')}
+  - ${K('use:')} ${S('../flows/login.yaml')}
+    ${K('with:')} {${K('email:')} ${S('shopper@example.com')}}
+  - ${K('tap:')} ${S('Cart')}
+  - ${K('tap:')} ${S('Place order')}
+  - ${K('check:')} {${K('pattern:')} ${S("'^Order #[A-Z]\\d{4}$'")}}`},
+{tab:'Onboarding', file:'tests/onboarding.yaml', pill:'free', kind:'Scripted · no AI', title:'A first run with no surprises',
+ text:'Start from a fresh install, with the camera and notification permissions already granted, and skip the screens that only show sometimes.',
+ pts:['<code>reset_app</code> clears the app\'s data first (the default)','<code>optional</code> skips a step whose button never shows up'],
+ code:`${K('name:')} ${S('onboarding')}
+${K('app:')} ${S('com.example.notes')}
+${K('reset_app:')} ${S('true')}
+${K('grant_permissions:')} ${S('true')}     ${C('# no permission prompts')}
+${K('steps:')}
+  - ${K('tap:')} ${S('Get started')}
+  - ${K('swipe:')} ${S('left')}
+  - ${K('swipe:')} ${S('left')}
+  - ${K('tap:')} ${S('Skip tour')}
+    ${K('optional:')} ${S('true')}         ${C('# only in some builds')}
+  - ${K('check:')} ${S('Your first note')}
+  - ${K('check_absent:')} ${S('Get started')}`},
+{tab:'Search and lists', file:'tests/search.yaml', pill:'free', kind:'Scripted · no AI', title:'Search, scroll and pick a result',
+ text:'Every step waits for its target, so there are no sleeps. A check never passes just because the search box shows what you typed.',
+ pts:['<code>swipe: down</code> scrolls to content further down','<code>long_press</code> opens menus behind a press-and-hold'],
+ code:`${K('name:')} ${S('search-and-save')}
+${K('app:')} ${S('com.example.recipes')}
+${K('steps:')}
+  - ${K('tap:')} ${S('Search')}
+  - ${K('type:')} {${K('into:')} ${S('Search recipes')}, ${K('text:')} ${S('lasagne')}}
+  - ${K('press_enter:')} ${S('true')}
+  - ${K('swipe:')} ${S('down')}
+  - ${K('tap:')} ${S('Spinach lasagne')}
+  - ${K('check:')} ${S('Ingredients')}        ${C('# only the recipe page has it')}
+  - ${K('tap:')} ${S('Save')}
+  - ${K('back:')} ${S('true')}
+  - ${K('long_press:')} ${S('Spinach lasagne')}
+  - ${K('tap:')} ${S('Add to plan')}
+  - ${K('check:')} ${S('Added to Monday')}`},
+{tab:'Checkout with AI', file:'tests/checkout-ai.yaml', pill:'', kind:'AI goal', title:'Say what the user wants, not every tap',
+ text:'The agent works out the taps. Each <code>expect</code> line must be proved by a check Tapnaut verifies against the screen, not by the AI\'s opinion.',
+ pts:['A passing run is saved and replayed without AI','When the app changes, the agent proposes a new route for you to approve'],
+ code:`${K('name:')} ${S('checkout-ai')}
+${K('app:')} ${S('com.example.shop')}
+${K('goal:')} ${S('&gt;')}
+  ${S('Search for "tee", open the Classic tee,')}
+  ${S('choose size M, add it to the cart, apply')}
+  ${S('the code WELCOME10 and place the order.')}
+${K('expect:')}
+  - ${S('The discount line shows -$2.50')}
+  - ${S('The cart total is $26.45')}
+  - ${S('The screen shows an order number')}
+${K('max_steps:')} ${S('40')}`},
+{tab:'Chat on two phones', file:'tests/chat.yaml', pill:'free', kind:'Scripted · several phones', title:'A message from one phone to another',
+ text:'Each step names the phone it runs on. Bob\'s app is in the background, so the message arrives as a notification, and Bob replies from it.',
+ pts:['Phones can be any mix of Android, iPhone and browser','<code>timeout</code> waits for a slow delivery'],
+ code:`${K('name:')} ${S('chat-reply')}
+${K('app:')} ${S('com.example.chat')}
+${K('phones:')} [${S('alice')}, ${S('bob')}]
+${K('grant_permissions:')} ${S('true')}
+${K('steps:')}
+  - ${K('bob:')} {${K('home:')} ${S('true')}}  ${C('# app in the background')}
+  - ${K('alice:')} {${K('tap:')} ${S('Bob')}}
+  - ${K('alice:')} {${K('type:')} {${K('into:')} ${S('Message')}, ${K('text:')} ${S('"Lunch at 1?"')}}}
+  - ${K('alice:')} {${K('tap:')} ${S('Send')}}
+  - ${K('bob:')} {${K('notification:')} {${K('check:')} ${S('"Lunch at 1?"')}}, ${K('timeout:')} ${S('30')}}
+  - ${K('bob:')} {${K('notification:')} {${K('tap:')} ${S('Reply')}, ${K('text:')} ${S('"Lunch at 1?"')},
+                         ${K('type:')} ${S('Sounds good')}}}
+  - ${K('alice:')} {${K('check:')} ${S('Sounds good')}, ${K('timeout:')} ${S('30')}}`},
+{tab:'Offline', file:'tests/offline.yaml', pill:'free', kind:'Scripted · Android', title:'Lose the network, then get it back',
+ text:'Turn the network off in the middle of a flow and check the app says so, keeps your work, and syncs when the network returns.',
+ pts:['Also Wi-Fi or data only, and slow or lossy links','The phone\'s settings come back even if the test fails'],
+ code:`${K('name:')} ${S('offline-draft')}
+${K('app:')} ${S('com.example.notes')}
+${K('steps:')}
+  - ${K('network:')} ${S('off')}               ${C('# airplane mode')}
+  - ${K('tap:')} ${S('New note')}
+  - ${K('type:')} {${K('into:')} ${S('Title')}, ${K('text:')} ${S('Shopping list')}}
+  - ${K('tap:')} ${S('Save')}
+  - ${K('check:')} ${S('Saved on this phone')}
+  - ${K('check:')} ${S('Offline')}
+  - ${K('network:')} ${S('on')}
+  - ${K('check_absent:')} ${S('Offline')}
+    ${K('timeout:')} ${S('30')}
+  - ${K('check:')} ${S('Synced')}
+  - ${K('network:')} {${K('speed:')} ${S('3g')}, ${K('delay:')} ${S('300')}}
+  - ${K('tap:')} ${S('Refresh')}
+  - ${K('check:')} ${S('Shopping list')}`},
+{tab:'Push on iPhone', file:'tests/push.yaml', pill:'free', kind:'Scripted · iOS simulator', title:'A push opens the right screen',
+ text:'Send a push to the simulator while the app is in the background, then tap it and check the app opens on the order it was about.',
+ pts:['Run with <code>--platform ios</code>','On Android, send the push through your backend with a <code>request</code> step'],
+ code:`${K('name:')} ${S('shipped-push')}
+${K('app:')} ${S('com.example.shop')}      ${C('# --platform ios')}
+${K('grant_permissions:')} ${S('true')}
+${K('steps:')}
+  - ${K('home:')} ${S('true')}
+  - ${K('push:')}
+      ${K('payload:')}
+        ${K('aps:')} {${K('alert:')} {${K('title:')} ${S('Order shipped')}, ${K('body:')} ${S('A1042 is on its way')}}}
+        ${K('order:')} ${S('A1042')}
+  - ${K('notification:')} {${K('check:')} ${S('Order shipped')}}
+  - ${K('notification:')} {${K('open:')} ${S('Order shipped')}}
+  - ${K('check:')} ${S('"Order #A1042"')}
+  - ${K('check:')} ${S('On its way')}`},
+{tab:'Backend data', file:'tests/invite.yaml', pill:'free', kind:'Scripted · HTTP', title:'Seed the backend, then check what the app did',
+ text:'Create the data a test needs before the app starts, check state the screen doesn\'t show, and clean up after, even when the test fails.',
+ pts:['<code>save</code> keeps a value from an answer for later steps','Only localhost is reachable unless you pass <code>--allow-host</code>'],
+ code:`${K('name:')} ${S('accept-invite')}
+${K('app:')} ${S('com.example.teams')}
+${K('secrets:')} [${S('ADMIN_TOKEN')}]
+${K('setup:')}
+  - ${K('request:')}
+      ${K('method:')} ${S('POST')}
+      ${K('url:')} ${S('http://127.0.0.1:9000/invites')}
+      ${K('headers:')} {${K('Authorization:')} ${S('"Bearer {{ADMIN_TOKEN}}"')}}
+      ${K('json:')} {${K('team:')} ${S('Design')}, ${K('email:')} ${S('ana@example.com')}}
+      ${K('save:')} {${K('invite_id:')} ${S('$.id')}}
+${K('steps:')}
+  - ${K('tap:')} ${S('Invitations')}
+  - ${K('tap:')} ${S('Join Design')}
+  - ${K('check:')} ${S('You joined Design')}
+  - ${K('check_request:')}
+      ${K('url:')} ${S('"http://127.0.0.1:9000/invites/${invite_id}"')}
+      ${K('json_path:')} ${S('$.state')}
+      ${K('equals:')} ${S('accepted')}
+${K('teardown:')}
+  - ${K('request:')} {${K('method:')} ${S('DELETE')}, ${K('url:')} ${S('"http://127.0.0.1:9000/invites/${invite_id}"')}}`},
+{tab:'Restore after kill', file:'tests/restore.yaml', pill:'free', kind:'Scripted · lifecycle', title:'The system kills the app. Is your work still there?',
+ text:'Phones end background apps when short of memory. Fill in a form, let the system kill the app, and check it comes back where the user left it.',
+ pts:['<code>stop_app</code> swipes the app away, as users do','<code>check_log_absent</code> catches a crash the screen didn\'t show'],
+ code:`${K('name:')} ${S('restore-after-kill')}
+${K('app:')} ${S('com.example.travel')}
+${K('steps:')}
+  - ${K('tap:')} ${S('New trip')}
+  - ${K('type:')} {${K('into:')} ${S('Destination')}, ${K('text:')} ${S('Lisbon')}}
+  - ${K('tap:')} ${S('Next')}
+  - ${K('kill_app:')} ${S('true')}             ${C('# as the system does')}
+  - ${K('launch_app:')} ${S('true')}
+  - ${K('check:')} {${K('text:')} ${S('Lisbon')}, ${K('id:')} ${S('destination')}}
+  - ${K('check:')} ${S('Step 2 of 3')}
+  - ${K('check_log_absent:')} ${S("'FATAL EXCEPTION|ANR in'")}`},
+{tab:'Video player', file:'tests/player.yaml', pill:'free', kind:'Scripted · video', title:'Video that really plays, pauses and resumes',
+ text:'Video checks compare frames of one element, so a frozen, paused or black player fails with the frames in the report.',
+ pts:['A black area usually means no video, or a secure window','Point the check at the player, not the whole screen'],
+ code:`${K('name:')} ${S('playback')}
+${K('app:')} ${S('com.example.tv')}
+${K('steps:')}
+  - ${K('tap:')} ${S('Nature in 4K')}
+  - ${K('tap:')} ${S('Play')}
+  - ${K('check_not_blank:')} {${K('id:')} ${S('player')}}
+  - ${K('check_moving:')} {${K('id:')} ${S('player')}, ${K('seconds:')} ${S('3')}}
+  - ${K('tap:')} ${S('Pause')}
+  - ${K('check_still:')} {${K('id:')} ${S('player')}}
+  - ${K('home:')} ${S('true')}
+  - ${K('launch_app:')} ${S('true')}
+  - ${K('check:')} ${S('Resume')}
+  - ${K('check_log:')} {${K('text:')} ${S('playback position saved')}, ${K('since:')} ${S('last')}}`},
+{tab:'Website and app', file:'tests/web-to-phone.yaml', pill:'free', kind:'Scripted · browser phone', title:'Send from the website, receive on the phone',
+ text:'One of the phones is a browser, so a test covers your web app and your mobile app talking to each other.',
+ pts:['Needs <code>pip install "tapnaut[web]"</code>','Browser elements are found by text, label, <code>id</code> or <code>data-testid</code>'],
+ code:`${K('name:')} ${S('web-share-to-phone')}
+${K('app:')} ${S('com.example.photos')}
+${K('phones:')} [${S('laptop')}, ${S('phone')}]
+${K('platforms:')} {${K('laptop:')} ${S('web')}}
+${K('web:')} {${K('url:')} ${S('"http://localhost:3000/"')}, ${K('viewport:')} [${S('1280')}, ${S('800')}]}
+${K('steps:')}
+  - ${K('laptop:')} {${K('tap:')} ${S('Holiday album')}}
+  - ${K('laptop:')} {${K('tap:')} ${S('Share')}}
+  - ${K('laptop:')} {${K('type:')} {${K('into:')} ${S('Email')}, ${K('text:')} ${S('sam@example.com')}}}
+  - ${K('laptop:')} {${K('tap:')} ${S('Send invite')}}
+  - ${K('phone:')} {${K('notification:')} {${K('check:')} ${S('shared Holiday album')}}, ${K('timeout:')} ${S('60')}}
+  - ${K('phone:')} {${K('notification:')} {${K('open:')} ${S('Holiday album')}}}
+  - ${K('phone:')} {${K('check:')} ${S('12 photos')}}`}
+];
+$('extabs').innerHTML = EX.map((e,i) => `<button type="button" role="tab" aria-selected="${i===0}" aria-controls="xcode" data-g="x" data-i="${i}">${e.tab}</button>`).join('');
+function showEx(n){
+  const e = EX[n];
+  $('exd').innerHTML = `<span class="pill ${e.pill}">${e.kind}</span><h3>${e.title}</h3><p>${e.text}</p><ul>${e.pts.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  $('exfile').textContent = e.file;
+  $('xcode').innerHTML = e.code;
+  document.querySelectorAll('[role=tab][data-g="x"]').forEach(b => b.setAttribute('aria-selected', b.dataset.i == n));
+}
+showEx(0);
 const groups = {i:[install,'icode'], c:[ci,'ccode']};
 function show(g, n){
   const [arr, id] = groups[g];
   $(id).innerHTML = arr[n];
   document.querySelectorAll(`[role=tab][data-g="${g}"]`).forEach(b => b.setAttribute('aria-selected', b.dataset.i == n));
 }
-document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => b.dataset.g === 'd' ? showRun(+b.dataset.i) : show(b.dataset.g, +b.dataset.i)));
+document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => b.dataset.g === 'd' ? showRun(+b.dataset.i) : b.dataset.g === 'x' ? showEx(+b.dataset.i) : show(b.dataset.g, +b.dataset.i)));
 show('i',0); show('c',0);
 document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($(btn.dataset.copy).textContent); btn.textContent = 'Copied'; }
