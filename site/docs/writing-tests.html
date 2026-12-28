@@ -524,6 +524,11 @@ answering for a few seconds after the network goes.
   in place, and otherwise opens Notification Center; iOS doesn't say which app posted a notification,
   so match on its text. A button on an
   iOS notification is reached by long-pressing it.
+- <strong>Known issue (iOS 26 simulators):</strong> opening a notification (<code>notification: {open: ...}</code>) isn't
+  reliable yet: the tap often lands while iOS is still sliding the notification aside or asking for
+  an unlock (<a href="https://github.com/mukeshkharita/tapnaut-core/issues/46">#46</a>). Checking that a
+  notification shows works, banners included. Until it's fixed, check for the notification, then
+  check what opening it should do with <code>launch_app</code> and a deep link or test hook in your app.
 - No notification at all? On Android 13+ the app needs the notification permission
   (<code>grant_permissions: true</code>), and Do Not Disturb hides them.
 - <code>lock</code> on an emulator makes sure a swipe lock screen is on for the test (and puts the setting back).

@@ -73,9 +73,36 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html" class=on aria-current=page>Changelog</a></details></nav>
 <main id="content"><h1 id="changelog">Changelog</h1>
 <p>All notable changes are listed here. Versions follow <a href="https://semver.org">semantic versioning</a>.</p>
-<h2 id="unreleased">Unreleased</h2>
+<h2 id="030-2026-12-28">0.3.0 (2026-12-28)</h2>
+<p>Device steps for calling, messaging and media apps (notifications, lock screen, lifecycle, network,
+video, logs, backend), tests on several phones (Android, iPhone and browser phones, with a TURN
+relay), retries with flaky-test reporting, and many fixes found running the sample apps in CI.
+Every Android sample test passes in CI. On iOS everything passes except opening a notification
+(<code>notification: {open: ...}</code>): checking for one works, banners included, but tapping it to open the
+app isn't reliable yet on iOS 26 simulators (#46).</p>
 <h3 id="fixed">Fixed</h3>
 <ul>
+<li>iOS: banners and Notification Center over a running app are read from SpringBoard
+  (WebDriverAgent read the app); a notification slid aside on the cover sheet is opened with its
+  "Open" button (#46).</li>
+<li>iOS 26: SpringBoard's screen is named " ", not "SpringBoard", so banners and Notification Center
+  were read and then thrown away; notification checks found nothing (#46).</li>
+<li>Android: the fresh start after <code>stop_app</code> (when the card couldn't be swiped away) restored the
+  app's old screen: <code>am -f</code> replaced the clear-task flag (#47).</li>
+<li>Android: after the on-device screen reader had been restarted once, a later failure moved the
+  rest of the run to <code>uiautomator dump</code> without a word; each test now gets the reader back (#45).</li>
+<li>A failed test with notification steps gets <code>notifications.txt</code> in its report: what the phone
+  itself said about the app's notifications (#46).</li>
+<li>iOS: notifications in Notification Center over the home screen (the cover sheet) weren't found
+  after #40; the screen read right after the app restarts no longer ends the test (#42, #44).</li>
+<li>iOS: on slow machines WebDriverAgent was killed just before it answered (a fixed 180 s limit),
+  and started again from the beginning. Tapnaut now waits 300 s (<code>TAPNAUT_WDA_START_SECONDS</code>), and
+  2 minutes more once WebDriverAgent's test is running; its log is rotated past 2 MB (#43).</li>
+<li>iOS: a simulator that stopped answering <code>simctl</code> crashed the whole run with a traceback; it's now
+  a plain error that says the simulator seems stuck (#41).</li>
+<li>iOS: after <code>home</code>, notification checks could read the home screen before Notification Center had
+  opened on a slow simulator, and find nothing; they now wait for it. The hint shown when no
+  notification is found no longer talks about Android on iOS (#42).</li>
 <li>iOS: Home, lock and other WebDriverAgent commands it serves only without a session failed
   ("Unhandled endpoint"); they're retried without one. WebDriverAgent's first start is tried twice,
   and its log keeps both attempts. Found by the first iOS run of the device steps.</li>
