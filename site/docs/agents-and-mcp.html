@@ -152,6 +152,26 @@ the server directly: <code>claude mcp add tapnaut -- tapnaut mcp</code>.</p>
 <td>deletes a proposal</td>
 <td></td>
 </tr>
+<tr>
+<td><code>look(device?, screenshot?)</code></td>
+<td>no</td>
+<td>The screen now as an element list, and a screenshot if asked</td>
+</tr>
+<tr>
+<td><code>do_steps(app, steps, device?)</code></td>
+<td>drives the app</td>
+<td>Scripted steps on the app as it is (no reset, no relaunch); answers each step's result and the screen after</td>
+</tr>
+<tr>
+<td><code>save_steps(path, name?)</code></td>
+<td>writes a new file</td>
+<td>The steps <code>do_steps</code> ran without failing, as a test that starts from a fresh launch</td>
+</tr>
+<tr>
+<td><code>end_session</code></td>
+<td>puts the device back</td>
+<td>Restores network, settings and lock after live driving, and closes the device</td>
+</tr>
 </tbody>
 </table>
 <p>Each tool is annotated as read-only or not, so clients can ask before calling the ones that change things.</p>
@@ -163,6 +183,20 @@ the server directly: <code>claude mcp add tapnaut -- tapnaut mcp</code>.</p>
 <li>Agent reads the report, sees the button is now "Log in", fixes the code or the test, runs again.</li>
 <li>Agent shows you the result and the report path.</li>
 </ol>
+<h2 id="driving-the-app-live">Driving the app live</h2>
+<p>An agent can also work the way a person would, a few steps at a time, and keep what worked:</p>
+<pre><code>look()                                     -&gt; the sign-in screen, as elements
+do_steps(&quot;com.example.shop&quot;, [{&quot;launch_app&quot;: true},
+          {&quot;type&quot;: {&quot;into&quot;: &quot;Email&quot;, &quot;text&quot;: &quot;test@example.com&quot;}},
+          {&quot;tap&quot;: &quot;Continue&quot;}])           -&gt; each step ok, and the next screen
+do_steps(&quot;com.example.shop&quot;, [{&quot;check&quot;: &quot;Enter your password&quot;}])
+save_steps(&quot;tests/sign-in.yaml&quot;)           -&gt; a test that replays those steps
+end_session()
+</code></pre>
+<p>The steps are the same as in test files, so everything a test can do (checks, <code>open_link</code>,
+<code>settings</code>, <code>network</code>, <code>request</code>) works here, with the same limits. A step that fails stops the call,
+and it and the steps after it aren't recorded. Settings and network changes stay in place between
+calls until <code>end_session</code>. At most <code>TAPNAUT_MAX_LIVE_STEPS</code> (default 400) steps per session.</p>
 <h2 id="guardrails">Guardrails</h2>
 <ul>
 <li>Files: tools read and write only inside the project root; <code>..</code> and symlinks can't escape it.</li>

@@ -169,8 +169,8 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 </tr>
 <tr>
 <td><code>type</code></td>
-<td><code>type: hello</code></td>
-<td>Types into the focused field</td>
+<td><code>type: hello</code> or <code>type: {into: Email, text: a@b.c}</code></td>
+<td>Replaces the field's text with this (<code>append: true</code> adds to it instead)</td>
 </tr>
 <tr>
 <td></td>
@@ -330,7 +330,7 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 <tr>
 <td><code>network</code></td>
 <td><code>network: off</code></td>
-<td>Airplane mode: no network at all; <code>network: on</code> brings it back (Android)</td>
+<td>Airplane mode: no network at all; <code>network: on</code> brings it back (Android). On iOS simulators, for the app's calls through the test's <code>mock_server</code></td>
 </tr>
 <tr>
 <td></td>
@@ -383,6 +383,26 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 <td>Puts text on the clipboard, for paste buttons; <code>{{SECRET}}</code> and <code>${saved}</code> values work</td>
 </tr>
 <tr>
+<td><code>pinch</code></td>
+<td><code>pinch: 2</code> or <code>pinch: {scale: 0.5, at: Map}</code></td>
+<td>Two fingers apart (above 1: zoom in) or together (below 1), about the target or the middle of the screen. Android (with the helper) and iOS</td>
+</tr>
+<tr>
+<td><code>filmstrip</code></td>
+<td><code>filmstrip: {tap: Load, frames: 6, every: 0.3}</code></td>
+<td>Pictures in a row, in the report, for animations and loading states; with <code>tap:</code>, taps first and films what it sets off</td>
+</tr>
+<tr>
+<td><code>stress</code></td>
+<td><code>stress: true</code>, or <code>stress: [background, rotate, relaunch, double_tap]</code> with <code>double_tap: Pay</code></td>
+<td>What users do to an app: to the background and back, rotate and back, close and reopen, a double tap on a control. After each, the app must be in front and not have crashed. Rotation is skipped on a device that can't rotate</td>
+</tr>
+<tr>
+<td><code>check_ux</code></td>
+<td><code>check_ux: true</code> or <code>{rules: [dead_end, cut_off_text], max_choices: 10}</code></td>
+<td>Usability basics of this screen: not more than <code>max_choices</code> (12) tappable controls in view, the main action not in the top quarter (out of a thumb's reach), no text cut off with "…", no error without a way forward (retry, back, close). Every report also shows the run's journey: taps, typing, Back, scrolls, steps that changed nothing, time</td>
+</tr>
+<tr>
 <td><code>check_accessibility</code></td>
 <td><code>check_accessibility: true</code></td>
 <td>Passes when this screen has no accessibility problems: touch targets smaller than 48 dp (Android), 44 pt (iOS) or 24 px (browser); controls a screen reader can't name; two controls with the same name; text with contrast under 4.5:1 (estimated from the screenshot). Narrow it: <code>{rules: [touch_target, label], ignore: [Close]}</code></td>
@@ -400,7 +420,7 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 <tr>
 <td><code>check_performance</code></td>
 <td><code>check_performance: {start_ms: 1500, janky_percent: 5, memory_mb: 300}</code></td>
-<td>Passes when the app stays under these limits: its last start (ms), janky frames since the test started (% or a count), memory (MB). Android; every test's report shows these numbers too</td>
+<td>Passes when the app stays under these limits: its last start (ms), janky frames since the test started (% or a count), memory (MB). Android; on iOS simulators <code>start_ms</code> (launch to the first screen), <code>memory_mb</code> and <code>cpu_percent</code>. Every test's report shows these numbers too</td>
 </tr>
 </tbody>
 </table>
@@ -570,6 +590,19 @@ teardown:
 <li>An emulator reaches your computer's localhost at <code>10.0.2.2</code>; Tapnaut's requests run on your
   computer, so they use <code>127.0.0.1</code>.</li>
 </ul>
+<h3 id="text-only-the-picture-shows-ocr">Text only the picture shows: ocr</h3>
+<p>Games, canvases, maps and some web views draw text that no element carries, so <code>tap</code> and <code>check</code>
+can't find it. With <code>ocr: true</code> on the test, Tapnaut also reads the text in each screenshot (on
+this computer, about a quarter of a second a screen) and adds it to the screen's elements:</p>
+<pre><code class="language-yaml">name: start-a-game
+app: com.example.game
+ocr: true
+steps:
+  - tap: PLAY
+  - check: Level 1
+</code></pre>
+<p>Needs <code>pip install "tapnaut[ocr]"</code> (RapidOCR, about 20 MB). Text read from a picture can be wrong
+on small or fancy fonts: prefer the app's own labels where it has them.</p>
 <h3 id="faking-the-backend-mock_server-and-mock">Faking the backend: mock_server and mock</h3>
 <p>Point the app's test build at a mock server for the test; it fakes only what a <code>mock</code> step names, and
 passes everything else to your real (test) backend:</p>

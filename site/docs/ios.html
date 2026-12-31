@@ -74,7 +74,7 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <main id="content"><h1 id="iphone-and-ipad-simulators">iPhone and iPad (simulators)</h1>
 <p>Tapnaut tests iOS apps on the iPhone and iPad simulators that come with Xcode, on a Mac. The same
 test files work: scripted steps, AI goals and <code>tapnaut explore</code>.</p>
-<p>Real iPhones aren't supported yet (they need code signing set up for the test runner).</p>
+<p>Real iPhones work too (new in 0.4, not yet tried on many phones): see <a href="#real-iphones">Real iPhones</a>.</p>
 <h2 id="set-up-once">Set up once</h2>
 <ol>
 <li>A Mac with <strong>Xcode</strong> from the App Store. Open it once to finish installing, then
@@ -168,7 +168,7 @@ WebDriverAgent on the simulator, which takes up to a minute; later steps are fas
 <tr>
 <td><code>network</code></td>
 <td>Wi-Fi and data off/on; delay and speed on emulators</td>
-<td>not possible: a simulator shares the Mac's network</td>
+<td>for the app's calls through the test's <code>mock_server</code> (a simulator shares the Mac's network): off drops them, delay, speed and loss slow them</td>
 </tr>
 <tr>
 <td><code>notification</code></td>
@@ -199,6 +199,42 @@ simulator as <code>localhost</code>, the emulator as <code>10.0.2.2</code>, so g
 between them can use <a href="writing-tests.html#calls-between-emulators-turn-relay">the TURN relay</a>. The report
 shows each phone's device and video. AI tests save their paths per platform (<code>checkout.ios.json</code>
 next to <code>checkout.json</code>), since the same goal takes different taps on each.</p>
+<h2 id="real-iphones">Real iPhones</h2>
+<p>The same tests run on your own iPhone, plugged in or on the same Wi-Fi as the Mac.</p>
+<p><strong>Once:</strong></p>
+<ol>
+<li>Plug the iPhone into the Mac, unlock it and tap <strong>Trust</strong>.</li>
+<li>Turn on <strong>Developer Mode</strong> on the iPhone: Settings &gt; Privacy &amp; Security &gt; Developer Mode (it
+   appears after Xcode has seen the phone; the phone restarts).</li>
+<li>In Xcode &gt; Settings &gt; Accounts, add your Apple ID. A free one works (the signing lasts 7 days, then
+   run step 4 again); a paid developer account lasts a year. Note your <strong>team ID</strong> there.</li>
+<li>Find the phone's id and build the helper for it, signed with your team:</li>
+</ol>
+<p><code>bash
+   tapnaut devices                                  # the iPhone's UDID, and USB or Wi-Fi
+   tapnaut ios setup --device 00008110-001A2B3C4D5E801E --team ABCDE12345</code></p>
+<ol>
+<li>On the iPhone: Settings &gt; General &gt; VPN &amp; Device Management &gt; trust your developer app. For
+   unattended runs, also turn on Settings &gt; Developer &gt; Enable UI Automation.</li>
+</ol>
+<p><strong>Run</strong> with the phone's UDID, and an <code>.ipa</code> (or a device <code>.app</code>) build to install:</p>
+<pre><code class="language-bash">tapnaut run tests/ --platform ios --device 00008110-001A2B3C4D5E801E --app-file build/MyApp.ipa
+</code></pre>
+<ul>
+<li><strong>Wi-Fi:</strong> once Xcode has paired with the phone (Window &gt; Devices and Simulators &gt; Connect via
+  network), unplug it: Tapnaut reaches the helper at the phone's Wi-Fi address. Each step is a little
+  slower than over USB.</li>
+<li><strong>USB without Wi-Fi:</strong> install <code>iproxy</code> (<code>brew install libimobiledevice</code>); Tapnaut forwards the
+  helper's port through the cable.</li>
+<li><strong>A fresh start:</strong> an iPhone's app data can't be emptied from outside, so Tapnaut installs the app
+  again before each test when you give <code>--app-file</code>. Without it, the app keeps its data between tests.</li>
+<li><strong>What needs a simulator:</strong> fake push (<code>push:</code>), a fake <code>location</code>, setting <code>permissions</code> from
+  outside (a test on an iPhone answers the app's question instead; a <code>permissions</code> step answers one
+  already on screen), <code>font_scale</code>, Face ID (<code>biometric</code>), <code>add_media</code>, the app's log (<code>check_log</code>)
+  and video recording. Those steps fail with a message saying so. Dark mode, rotation, language,
+  links and the clipboard work.</li>
+<li>No passcode is typed: use a test phone with no passcode, or unlock it yourself.</li>
+</ul>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>
 <thead>

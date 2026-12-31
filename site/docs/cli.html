@@ -265,7 +265,45 @@ scrolling and Undo; <strong>Download test</strong> saves them as a test file.</p
 tapnaut inspect dev.example.app --platform ios       # an iOS simulator
 </code></pre>
 <p>The page is served on 127.0.0.1 only, and its address carries a random token: other pages open in the
-browser can't drive the phone. Stop it with Ctrl+C.</p></main></div>
+browser can't drive the phone. Stop it with Ctrl+C.</p>
+<h2 id="repairing-tests-after-the-app-changes-repair">Repairing tests after the app changes: --repair</h2>
+<p>When a button is renamed or moved, a scripted step's target is gone and the test fails.
+<code>--repair</code> finds what it most likely became, by its text, its id and the kind of control:</p>
+<pre><code class="language-bash">tapnaut run tests/ --repair suggest   # say what each missing target likely became
+tapnaut run tests/ --repair apply     # try it: run again, and keep it only if the test then passes
+</code></pre>
+<p>With <code>apply</code>, a repair that makes the whole test pass is written to <code>NAME.repaired.yaml</code> next to
+the test (never over it), with each change in the report. Review it and replace the test yourself.</p>
+<ul>
+<li>Only the targets of <code>tap</code>, <code>type</code> and <code>long_press</code> are repaired. A failing check is a finding,
+  never repaired.</li>
+<li>A step is never repaired into a control that deletes, pays, sends or signs out, unless its own
+  target was one.</li>
+<li>At most 3 candidates per step and 5 repairs per test; each try is a full run of the test.</li>
+<li>Steps inside a flow file (<code>use:</code>) are suggested, not rewritten: change the flow by hand.</li>
+</ul>
+<h2 id="bugs-tapnaut-bug">Bugs: tapnaut bug</h2>
+<p>Every test that fails is filed as a bug in <code>.tapnaut/bugs/</code> (kept out of git by <code>tapnaut init</code>).
+The same failure seen again, with other numbers, times or ids in it, is the same bug, with a count
+and the app versions and devices it was seen on.</p>
+<pre><code class="language-bash">tapnaut bug list                       # newest first: id, times seen, what failed
+tapnaut bug show 3fa9c2                # the bug's page: what failed, the steps, the latest report
+tapnaut bug verify 3fa9c2 --times 3    # run its test again: reproduced, flaky or not reproduced
+tapnaut bug export 3fa9c2              # a zip of the page and the latest report (no video)
+</code></pre>
+<p><code>verify</code> takes <code>--device</code>, <code>--platform</code> and <code>--app-file</code>, as <code>tapnaut run</code> does. The bug's page
+holds only the report's own text, from which secret values were already removed. To open issues in
+GitHub or Jira, use <code>tapnaut run --report-to</code>, which doesn't open a second issue for a failure that
+already has one.</p>
+<h2 id="watching-a-run-live">Watching a run: --live</h2>
+<pre><code class="language-bash">tapnaut run tests/ --live
+</code></pre>
+<p>Opens the phone's screen in your browser while the tests run, a new picture about three times a
+second, with each step captioned as it happens. <strong>Pause</strong> holds the test before its next step; while
+paused, click the screen to tap it, or use Back and the scroll buttons, then <strong>Resume</strong>. Your touches
+and the test's never overlap: every call to the device goes through one lock. A test you change the
+screen of may then fail, as it would on a phone someone else is holding.</p>
+<p>The page is served on 127.0.0.1 only, with a random token in its address. Not with <code>--parallel</code>.</p></main></div>
 <script>
 {
 const top = document.querySelector('.top'), menu = top.querySelector('.menu');

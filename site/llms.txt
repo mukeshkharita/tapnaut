@@ -73,6 +73,11 @@ Beyond tap, type, swipe and check, scripted steps drive the phone around the app
 - Flow control: `repeat: {times, steps}`, `retry: {times, steps}`, `if: {visible, then}`
 - `tapnaut run --retries 1` reruns failures and reports flaky tests separately; `--parallel DEV1,DEV2` and `--shard I/N` for speed; `--report-to github:OWNER/REPO|jira:KEY|slack` files failures
 - `tapnaut inspect`: the screen and its elements in a browser, and a recorder that writes the test
+- `type` replaces a field's text (`append: true` adds to it); `stress: true` (background, rotate, relaunch, `double_tap`); `pinch: 2`; `filmstrip: {tap: Load, frames: 6}`; `ocr: true` on a test finds text only the screenshot shows (`tapnaut[ocr]`)
+- `check_ux`: too many choices, main action out of thumb reach, cut-off text, errors with no way forward; reports show the journey (taps, typing, Back, time)
+- `tapnaut run --repair suggest|apply`, `tapnaut run --live` (watch, Pause, tap), `tapnaut bug list|show|verify|export`
+- MCP for coding agents: `look`, `do_steps`, `save_steps`, `end_session` (drive the app live, keep what worked as a test)
+- Real iPhones (preview): `tapnaut ios setup --device UDID --team TEAMID`, then `--device UDID` over USB or Wi-Fi
 
 Full reference: https://mukeshkharita.github.io/tapnaut/docs/writing-tests.html
 
