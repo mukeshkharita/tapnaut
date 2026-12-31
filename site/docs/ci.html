@@ -126,6 +126,27 @@ Treat <code>1</code> as a product bug and <code>2</code> as an infrastructure pr
 <h2 id="secrets-in-ci">Secrets in CI</h2>
 <p>Store test credentials as CI secrets and pass them as environment variables with the names the
 tests declare. They never appear in reports or logs written by Tapnaut.</p>
+<h2 id="faster-runs-several-devices-several-jobs">Faster runs: several devices, several jobs</h2>
+<p>Start more than one emulator (or simulator) and give them all to one run; or split the suite across
+CI jobs, each with its own emulator:</p>
+<pre><code class="language-bash">tapnaut run tests/ --parallel emulator-5554,emulator-5556
+tapnaut run tests/ --shard 2/3      # in the second of three jobs (a matrix of 1/3, 2/3, 3/3)
+</code></pre>
+<p>Each device runs one test at a time. Tests with <code>phones:</code> need several devices themselves, so they run
+after the others, one by one.</p>
+<h2 id="report-failures-to-github-or-slack">Report failures to GitHub or Slack</h2>
+<pre><code class="language-bash">tapnaut run tests/ --report-to github:my-org/my-app     # needs GITHUB_TOKEN (issues: write)
+tapnaut run tests/ --report-to jira:APP                 # needs JIRA_URL, JIRA_USER, JIRA_TOKEN (an API token)
+tapnaut run tests/ --report-to slack                    # needs SLACK_WEBHOOK_URL (an incoming webhook)
+</code></pre>
+<ul>
+<li>GitHub: one issue per failing test, labelled <code>tapnaut</code>, with the reason, the failing step and a link to
+  the CI run. A test that fails again while its issue is open gets a comment, not a second issue.</li>
+<li>Jira: the same, as a Bug in the project (labelled <code>tapnaut</code>; an unresolved one gets a comment).</li>
+<li>Slack: one message per run: how many tests passed, and each failure.</li>
+<li>Nothing is sent without <code>--report-to</code>. What is sent is the report's text, from which secret values are
+  already removed; the token comes from the environment only.</li>
+</ul>
 <h2 id="retries-and-flaky-tests">Retries and flaky tests</h2>
 <p>Tests with several phones are slower and more sensitive to the machine than single-phone tests.
 <code>tapnaut run tests/ --retries 1</code> re-runs a test that fails; one that passes on the retry is reported

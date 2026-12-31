@@ -342,6 +342,66 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 <td><code>network: {delay: 400, jitter: 100, speed: 3g, loss: 5}</code></td>
 <td>A slow, lossy link on an Android emulator: latency (± jitter) in ms; speed <code>gsm</code>, <code>edge</code>, <code>3g</code>, <code>hsdpa</code>, <code>lte</code>, <code>full</code> or kbit/s; <code>loss</code> in % needs root (<code>adb root</code> on an image without Google Play). <code>network: normal</code> removes it all. The phone's own settings come back when the test ends, even if it fails</td>
 </tr>
+<tr>
+<td><code>open_link</code></td>
+<td><code>open_link: myapp://cart/42</code></td>
+<td>Opens a deep link or web link in the app under test, as tapping it in another app would; fails when the app doesn't handle it. <code>{url: https://example.com/p/42, in_app: false}</code> lets the phone choose (the browser, or the app that claims the domain). <code>${saved}</code> values work in the link</td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td><code>permissions: {camera: deny, location: allow}</code></td>
+<td>Allows or denies the app's permissions: <code>camera</code>, <code>microphone</code>, <code>location</code>, <code>notifications</code>, <code>contacts</code>, <code>photos</code>, <code>calendar</code>. On Android, denying one ends the app's process, as it does when a user does it; iOS simulators can't change notifications from outside the app</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td><code>location: {lat: 48.8584, lon: 2.2945}</code></td>
+<td>Makes the phone report this GPS position (Android emulators, iOS simulators, browser phones)</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td><code>settings: {appearance: dark, font_scale: 1.3, locale: ar-EG, orientation: landscape}</code></td>
+<td>Dark or light mode, text size (1 = normal; iOS picks its nearest size), the app's language and region (Android 13+; on iOS the app is restarted in it), portrait or landscape. Everything comes back when the test ends, even if it fails</td>
+</tr>
+<tr>
+<td><code>mock</code></td>
+<td><code>mock: {url: /api/cart, status: 500}</code></td>
+<td>Fakes the backend's answer (with the test's <code>mock_server</code>); see <a href="#faking-the-backend-mock_server-and-mock">Faking the backend</a></td>
+</tr>
+<tr>
+<td><code>biometric</code></td>
+<td><code>biometric: match</code></td>
+<td>Face ID or a fingerprint for the app's prompt: <code>match</code>, <code>no_match</code> (a wrong finger or face), or <code>enroll</code> (iOS simulators: turn Face ID / Touch ID on first). Android emulators: enroll a fingerprint once yourself (Settings &gt; Security &gt; Fingerprint, with <code>adb emu finger touch 1</code> when it asks), then <code>match</code> is that finger</td>
+</tr>
+<tr>
+<td><code>add_media</code></td>
+<td><code>add_media: [beach.jpg, clip.mp4]</code></td>
+<td>Puts photos or videos in the phone's gallery, for photo pickers and uploads (files relative to the test file, inside the project)</td>
+</tr>
+<tr>
+<td><code>clipboard</code></td>
+<td><code>clipboard: "SUMMER25"</code></td>
+<td>Puts text on the clipboard, for paste buttons; <code>{{SECRET}}</code> and <code>${saved}</code> values work</td>
+</tr>
+<tr>
+<td><code>check_accessibility</code></td>
+<td><code>check_accessibility: true</code></td>
+<td>Passes when this screen has no accessibility problems: touch targets smaller than 48 dp (Android), 44 pt (iOS) or 24 px (browser); controls a screen reader can't name; two controls with the same name; text with contrast under 4.5:1 (estimated from the screenshot). Narrow it: <code>{rules: [touch_target, label], ignore: [Close]}</code></td>
+</tr>
+<tr>
+<td><code>check_visual</code></td>
+<td><code>check_visual: cart</code></td>
+<td>Passes when the screen looks like its saved baseline (the first run saves it); see <a href="#visual-checks-does-the-screen-still-look-right">Visual checks</a></td>
+</tr>
+<tr>
+<td><code>check_clipboard</code></td>
+<td><code>check_clipboard: A1042</code></td>
+<td>Passes when the clipboard holds this text (any case), e.g. after the app's Copy button. Android needs Tapnaut's on-device helper</td>
+</tr>
+<tr>
+<td><code>check_performance</code></td>
+<td><code>check_performance: {start_ms: 1500, janky_percent: 5, memory_mb: 300}</code></td>
+<td>Passes when the app stays under these limits: its last start (ms), janky frames since the test started (% or a count), memory (MB). Android; every test's report shows these numbers too</td>
+</tr>
 </tbody>
 </table>
 <p>Options on any step that has a target:</p>
@@ -426,6 +486,41 @@ steps:
 <li><code>${...}</code> is filled in when the test loads. For passwords use <a href="#secrets">secrets</a> (<code>{{NAME}}</code>),
   which are filled in only on the device and never written to reports.</li>
 </ul>
+<h3 id="visual-checks-does-the-screen-still-look-right">Visual checks: does the screen still look right?</h3>
+<pre><code class="language-yaml">- check_visual: cart                                   # compare with the saved &quot;cart&quot; screen
+- check_visual: {name: home, ignore: [{id: ad_banner}, {text: Today}], threshold: 1}
+</code></pre>
+<ul>
+<li>The first run saves the screen as the baseline (in <code>.tapnaut/baselines/&lt;platform&gt;/&lt;width&gt;x&lt;height&gt;/</code>)
+  and passes. Commit that folder so CI compares against it.</li>
+<li>Later runs compare colour by colour, ignoring the status bar (clock, battery) and the elements in
+  <code>ignore</code>. More than <code>threshold</code> % of the screen different (default 0.5) fails the check; the report
+  shows the baseline, the new screen and a diff with the changes in red.</li>
+<li>A failed comparison keeps the new screen as a candidate. If the change is right:
+  <code>tapnaut baselines list</code>, then <code>tapnaut baselines approve cart</code> (or <code>approve</code> for all).</li>
+<li>Baselines are per platform and screen size: run them on the same emulator or simulator model.</li>
+</ul>
+<h3 id="repeat-retry-and-conditions">Repeat, retry and conditions</h3>
+<pre><code class="language-yaml">steps:
+  - repeat: {times: 5, steps: [{swipe: down}]}          # the same steps, 5 times over
+  - if: {visible: Rate this app, timeout: 3, then: [{tap: Not now}]}
+  - retry:                                              # start the block again if a step in it fails
+      times: 2
+      steps:
+        - tap: Sync
+        - check: Synced
+          timeout: 15
+</code></pre>
+<ul>
+<li><code>repeat</code> (1 to 50 times) copies its steps when the test loads.</li>
+<li><code>if</code> runs its <code>then</code> steps only when the target shows within <code>timeout</code> seconds (default 3);
+  otherwise it skips them, checks included (reported as skipped). For one optional button, the
+  step's own <code>optional: true</code> or the test's <code>dismiss</code> list is simpler.</li>
+<li><code>retry</code> (1 to 5 more times): when a step or check in the block fails, the block starts again from
+  its first step. Use it around a flow that can fail for reasons outside the app (a slow sync), not
+  to hide a bug; <code>--retries</code> re-runs a whole test instead.</li>
+<li>Blocks can be nested, used in flows, and run on one phone: <code>- bob: {retry: {...}}</code>.</li>
+</ul>
 <h3 id="video-checks">Video checks</h3>
 <p><code>check_moving</code> takes <code>frames</code> screenshots (default 4) over <code>seconds</code> (default 2) and compares the
 area in each pair: a pair differs when <code>threshold</code> of its pixels changed (default 2%, a pixel counting
@@ -474,6 +569,30 @@ teardown:
 <li>Secrets work in <code>url</code>, <code>headers</code>, <code>json</code> and <code>body</code> as <code>{{NAME}}</code>, and never show in reports.</li>
 <li>An emulator reaches your computer's localhost at <code>10.0.2.2</code>; Tapnaut's requests run on your
   computer, so they use <code>127.0.0.1</code>.</li>
+</ul>
+<h3 id="faking-the-backend-mock_server-and-mock">Faking the backend: mock_server and mock</h3>
+<p>Point the app's test build at a mock server for the test; it fakes only what a <code>mock</code> step names, and
+passes everything else to your real (test) backend:</p>
+<pre><code class="language-yaml">name: cart-when-the-server-fails
+app: com.example.shop
+mock_server: {port: 18766, upstream: &quot;http://127.0.0.1:9000&quot;}   # the app calls http://10.0.2.2:18766
+steps:
+  - tap: Cart
+  - mock: {url: /api/cart, status: 503, json: {error: maintenance}}
+  - tap: Refresh
+  - check: The shop is under maintenance
+  - mock: {url: &quot;/api/*&quot;, delay: 4000}                 # slow, then the real answer
+  - tap: Refresh
+  - check: Still loading
+  - mock: {clear: true}
+</code></pre>
+<ul>
+<li><code>url</code> is the path (<code>*</code> matches any part; a query string doesn't stop a match); <code>method</code>, <code>times</code>
+  (only the first N requests), <code>status</code>, <code>json</code> or <code>body</code>, and <code>delay</code> in ms. The newest rule wins.</li>
+<li>The server listens on 127.0.0.1 (an Android emulator reaches it as 10.0.2.2) only while the test
+  runs, and passes requests on only to localhost and <code>--allow-host</code> hosts. HTTPS apps need a test
+  build that may call it over plain HTTP, as with the test backend.</li>
+<li>The report lists every request it answered.</li>
 </ul>
 <h3 id="log-checks">Log checks</h3>
 <p>The log is Android's logcat, filtered to the app's own user id (so a restarted process still
@@ -524,11 +643,6 @@ answering for a few seconds after the network goes.
   in place, and otherwise opens Notification Center; iOS doesn't say which app posted a notification,
   so match on its text. A button on an
   iOS notification is reached by long-pressing it.
-- <strong>Known issue (iOS 26 simulators):</strong> opening a notification (<code>notification: {open: ...}</code>) isn't
-  reliable yet: the tap often lands while iOS is still sliding the notification aside or asking for
-  an unlock (<a href="https://github.com/mukeshkharita/tapnaut-core/issues/46">#46</a>). Checking that a
-  notification shows works, banners included. Until it's fixed, check for the notification, then
-  check what opening it should do with <code>launch_app</code> and a deep link or test hook in your app.
 - No notification at all? On Android 13+ the app needs the notification permission
   (<code>grant_permissions: true</code>), and Do Not Disturb hides them.
 - <code>lock</code> on an emulator makes sure a swipe lock screen is on for the test (and puts the setting back).

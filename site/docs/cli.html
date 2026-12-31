@@ -114,6 +114,21 @@ tapnaut --version
 <td>Also write JUnit XML results, for CI</td>
 </tr>
 <tr>
+<td><code>--report-to WHERE</code></td>
+<td></td>
+<td>Report failed tests: <code>github:OWNER/REPO</code> opens an issue per failing test, or comments on its open one (needs <code>GITHUB_TOKEN</code>); <code>jira:PROJECT</code> opens a Bug the same way (needs <code>JIRA_URL</code>, <code>JIRA_USER</code>, <code>JIRA_TOKEN</code>); <code>slack</code> posts a summary (needs <code>SLACK_WEBHOOK_URL</code>). Repeat for several</td>
+</tr>
+<tr>
+<td><code>--parallel DEVICES</code></td>
+<td></td>
+<td>Run tests at the same time, one per device: <code>--parallel emulator-5554,emulator-5556</code> (iOS: simulator UDIDs). A device that stops answering hands its test to another. Tests with <code>phones:</code> run after, one by one. Reports and JUnit cover every test, in file order</td>
+</tr>
+<tr>
+<td><code>--shard I/N</code></td>
+<td></td>
+<td>Run only the I-th of N parts of the tests (every N-th file, from the I-th): split a suite across CI jobs with <code>--shard 1/3</code>, <code>2/3</code>, <code>3/3</code></td>
+</tr>
+<tr>
 <td><code>--retries N</code></td>
 <td><code>0</code></td>
 <td>Re-run a test that fails or errors up to N more times (at most 5). One that passes on a retry is reported as <strong>flaky</strong>; every attempt keeps its report, and JUnit marks it with <code>flakyFailure</code> (or <code>rerunFailure</code> when no attempt passed), as Maven Surefire and Gradle do</td>
@@ -234,7 +249,23 @@ proposal. <code>show</code> prints the old and new steps; <code>approve</code> m
 <p>Writes an example test, <code>.mcp.json</code> (Claude Code), and agent instructions in <code>CLAUDE.md</code> and
 <code>AGENTS.md</code> (Codex and other agents). Existing files are never overwritten.</p>
 <h2 id="tapnaut-mcp-root-dir"><code>tapnaut mcp [--root DIR]</code></h2>
-<p>Starts the MCP server on stdin/stdout. Agents start it for you; see <a href="agents-and-mcp.html">Coding agents and MCP</a>.</p></main></div>
+<p>Starts the MCP server on stdin/stdout. Agents start it for you; see <a href="agents-and-mcp.html">Coding agents and MCP</a>.</p>
+<h2 id="tapnaut-baselines">tapnaut baselines</h2>
+<p>Screens that <code>check_visual</code> found changed wait for a person to approve them.</p>
+<pre><code class="language-bash">tapnaut baselines list              # what changed
+tapnaut baselines approve cart      # make the new screens whose name has &quot;cart&quot; the baselines
+tapnaut baselines approve           # all of them
+</code></pre>
+<h2 id="tapnaut-inspect">tapnaut inspect</h2>
+<p>The phone's screen in your browser, each element outlined: click one to see the step that targets it
+(<code>tap: Add to cart</code>, or <code>tap: {id: cart}</code> for an icon with no text). In a record mode, clicks are done
+on the phone and written down (taps, typing into a field, checks of what a field shows), with Back,
+scrolling and Undo; <strong>Download test</strong> saves them as a test file.</p>
+<pre><code class="language-bash">tapnaut inspect com.example.shop                     # Android: launches the app first
+tapnaut inspect dev.example.app --platform ios       # an iOS simulator
+</code></pre>
+<p>The page is served on 127.0.0.1 only, and its address carries a random token: other pages open in the
+browser can't drive the phone. Stop it with Ctrl+C.</p></main></div>
 <script>
 {
 const top = document.querySelector('.top'), menu = top.querySelector('.menu');

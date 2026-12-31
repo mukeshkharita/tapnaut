@@ -73,15 +73,57 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html" class=on aria-current=page>Changelog</a></details></nav>
 <main id="content"><h1 id="changelog">Changelog</h1>
 <p>All notable changes are listed here. Versions follow <a href="https://semver.org">semantic versioning</a>.</p>
+<h2 id="unreleased">Unreleased</h2>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>iOS: <code>open_link</code> answers iOS's "Open in …?" question instead of leaving it on screen (#64).</li>
+<li><code>tapnaut demo --bug</code> claims the planted bug only when the cart total check failed; any other
+  failure is reported as an error (#65).</li>
+</ul>
+<h3 id="added">Added</h3>
+<ul>
+<li><code>open_link</code>: open a deep link or web link in the app (#48).</li>
+<li><code>permissions: {camera: deny, location: allow}</code> and <code>location: {lat, lon}</code>: one permission at a time,
+  and a fake GPS position (#49).</li>
+<li><code>settings</code>: dark mode, text size, the app's language (right to left included) and rotation, put
+  back when the test ends (#53).</li>
+<li><code>repeat</code>, <code>retry</code> and <code>if</code> blocks in scripted tests (#55).</li>
+<li><code>tapnaut inspect</code>: the screen and its elements in a browser, with the step for each, and a recorder
+  that writes the test as you click (#58).</li>
+<li><code>mock_server</code> and <code>mock</code> steps: fake some of the backend's answers (errors, other JSON, delays),
+  passing the rest to the real one (#56).</li>
+<li><code>check_accessibility</code>: touch target sizes, unnamed and duplicate-named controls, and text contrast
+  on the current screen (#52).</li>
+<li><code>check_visual</code>: compare a screen with its saved baseline, ignoring the status bar and named areas;
+  <code>tapnaut baselines list / approve</code> (#50).</li>
+<li><code>biometric: match / no_match / enroll</code>: Face ID and fingerprints on simulators and emulators (#62).</li>
+<li><code>add_media</code> (photos and videos in the gallery), <code>clipboard</code> and <code>check_clipboard</code> (#54). The Android
+  helper (version 5) can set and read the clipboard, and rotate the screen.</li>
+<li>Performance numbers in every Android test's report (start time, janky frames, memory), and
+  <code>check_performance</code> to set limits (#57).</li>
+<li><code>--report-to github:OWNER/REPO</code>, <code>jira:PROJECT</code> and <code>slack</code>: an issue per failing test (no
+  duplicates), or a summary in a Slack channel (#61).</li>
+<li><code>tapnaut run --parallel DEV1,DEV2</code>: tests at the same time, one per device; <code>--shard I/N</code> splits a
+  suite across CI jobs (#51).</li>
+</ul>
+<h2 id="031-2026-12-31">0.3.1 (2026-12-31)</h2>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>The PyPI page shows pictures: the agent finding a bug in the sample shop, screenshots from real
+  runs on Android and iPhone, and an exploration report. No changes to how Tapnaut works.</li>
+</ul>
 <h2 id="030-2026-12-28">0.3.0 (2026-12-28)</h2>
 <p>Device steps for calling, messaging and media apps (notifications, lock screen, lifecycle, network,
 video, logs, backend), tests on several phones (Android, iPhone and browser phones, with a TURN
 relay), retries with flaky-test reporting, and many fixes found running the sample apps in CI.
-Every Android sample test passes in CI. On iOS everything passes except opening a notification
-(<code>notification: {open: ...}</code>): checking for one works, banners included, but tapping it to open the
-app isn't reliable yet on iOS 26 simulators (#46).</p>
-<h3 id="fixed">Fixed</h3>
+Every Android sample test passes in CI.</p>
+<h3 id="fixed_1">Fixed</h3>
 <ul>
+<li>iOS: opening a notification (<code>notification: {open: ...}</code>) swipes it fully to the right, which
+  opens the app in one step. A tap only showed an "Open" button that iOS hides again after a few
+  seconds. The swipe that opens Notification Center is repeated when a banner took it, the app is no
+  longer sent home when Notification Center didn't open, and the status bar's Wi-Fi label no longer
+  counts as a notification. Checked on iOS 27.3 simulators (#46).</li>
 <li>iOS: banners and Notification Center over a running app are read from SpringBoard
   (WebDriverAgent read the app); a notification slid aside on the cover sheet is opened with its
   "Open" button (#46).</li>
@@ -133,7 +175,7 @@ app isn't reliable yet on iOS 26 simulators (#46).</p>
   "Classic tee, Organic cotton" was taken for one); opening one taps its content and checks the app
   came to the front; Notification Center is checked to be open (#40).</li>
 </ul>
-<h3 id="added">Added</h3>
+<h3 id="added_1">Added</h3>
 <ul>
 <li><code>long_press</code> step (<code>long_press: Bob</code>, or <code>{text: Bob, seconds: 2}</code>): press and hold, for menus apps
   hide behind a long press. AI goals can long-press too, and <code>explore --explorer crawl</code> long-presses
@@ -199,13 +241,13 @@ app isn't reliable yet on iOS 26 simulators (#46).</p>
 <li><code>check_moving: {id: ...}</code> finds elements the element list leaves out, such as a video surface with
   an id but no text (Android, iOS, web).</li>
 </ul>
-<h3 id="fixed_1">Fixed</h3>
+<h3 id="fixed_2">Fixed</h3>
 <ul>
 <li>In a test with phones, <code>launch_app</code> relaunched the app on every phone; it now relaunches it on
   the step's phone only.</li>
 </ul>
 <h2 id="021-2026-12-24">0.2.1 (2026-12-24)</h2>
-<h3 id="fixed_2">Fixed</h3>
+<h3 id="fixed_3">Fixed</h3>
 <ul>
 <li>iOS: a screen read that times out is retried once instead of ending the run, and WebDriverAgent
   is told not to wait for the app to be idle or for animations before reading the screen (that wait
@@ -215,7 +257,7 @@ app isn't reliable yet on iOS 26 simulators (#46).</p>
 <h2 id="020-2026-12-24">0.2.0 (2026-12-24)</h2>
 <p>iPhone and iPad simulators work end to end, and the demo needs no API key. 0.1.1 was never
 published to PyPI; its fixes (below) are in this release.</p>
-<h3 id="fixed_3">Fixed</h3>
+<h3 id="fixed_4">Fixed</h3>
 <ul>
 <li>iOS: <code>tapnaut ios setup</code> builds WebDriverAgent v16.12.10, the newest release that builds with
   Xcode 26.3 (it built v9.9.0 from May 2025, which doesn't); <code>TAPNAUT_WDA_VERSION</code> picks another
@@ -225,7 +267,7 @@ published to PyPI; its fixes (below) are in this release.</p>
 <li>Explore: iOS list rows (a cell whose text is a child with the same frame) are no longer reported
   as controls without a label (#17).</li>
 </ul>
-<h3 id="added_1">Added</h3>
+<h3 id="added_2">Added</h3>
 <ul>
 <li><code>tapnaut demo</code> works without an API key: it runs the same checkout as scripted steps (and still
   catches the <code>--bug</code> cart-total bug); with a key it uses the AI agent as before (<code>--ai</code>/<code>--no-ai</code>
@@ -240,7 +282,7 @@ published to PyPI; its fixes (below) are in this release.</p>
   all 5 screens and tried every control.</li>
 </ul>
 <h2 id="011-2026-12-24-not-published-to-pypi">0.1.1 (2026-12-24, not published to PyPI)</h2>
-<h3 id="fixed_4">Fixed</h3>
+<h3 id="fixed_5">Fixed</h3>
 <ul>
 <li>Links on the PyPI page and in the README point at the documentation on the website
   (https://mukeshkharita.github.io/tapnaut/docs/); in 0.1.0 they pointed at a GitHub repository
@@ -254,7 +296,7 @@ published to PyPI; its fixes (below) are in this release.</p>
 <p>The project is now called <strong>Tapnaut</strong> (it was Tapwright during development): the package, the
 <code>tapnaut</code> command, <code>TAPNAUT_*</code> environment variables, the <code>.tapnaut/</code> folder and the on-device
 helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
-<h3 id="changed">Changed</h3>
+<h3 id="changed_1">Changed</h3>
 <ul>
 <li>Faster runs:</li>
 <li>Videos are kept for failed tests only by default (<code>--video always</code> keeps every test's). A passed
@@ -270,7 +312,7 @@ helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
     a system dialog that takes the focus for a moment can't swallow it.</li>
 <li>Each step in report.json has <code>observe_seconds</code>: how much of its time went to reading the screen.</li>
 </ul>
-<h3 id="added_2">Added</h3>
+<h3 id="added_3">Added</h3>
 <ul>
 <li>iPhone and iPad simulators, on a Mac: <code>--platform ios</code> for <code>run</code> and <code>explore</code>, <code>tapnaut ios
   setup</code> (builds WebDriverAgent, a pinned version, once), <code>.app</code> installs, app data reset, permission
@@ -318,12 +360,12 @@ helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
 <li>Documentation in <code>docs/</code>, an MIT licence, a release workflow with signed build provenance,
   Dependabot, and GitHub Actions pinned to commit SHAs.</li>
 </ul>
-<h3 id="changed_1">Changed</h3>
+<h3 id="changed_2">Changed</h3>
 <ul>
 <li>Waits and timeouts are measured in real seconds.</li>
 <li>Screen reads take one adb call when the helper isn't available.</li>
 </ul>
-<h3 id="fixed_5">Fixed</h3>
+<h3 id="fixed_6">Fixed</h3>
 <ul>
 <li>Text typed into a field (including search boxes) no longer satisfies a check.</li>
 <li>A pop-up is not tapped a second time while it is still closing.</li>
