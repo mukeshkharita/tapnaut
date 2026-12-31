@@ -292,7 +292,7 @@ footer a:hover{color:var(--ink)}
 <nav aria-label="Main" id="nav">
   <a class="logo" href="#top"><i aria-hidden="true"></i>Tapnaut</a>
   <div class="links" id="navlinks">
-    <a href="#how">How it works</a><a href="#explore">Explore</a><a href="#real-world">Calls &amp; devices</a><a href="#demo">Real run</a><a href="#agents">AI agents</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="#explore">Explore</a><a href="#real-world">Calls &amp; devices</a><a href="#new">New</a><a href="#demo">Real run</a><a href="#agents">AI agents</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     <span class="sep" aria-hidden="true"></span>
     <a href="docs/">Docs</a><a href="#examples">Examples</a>
   </div>
@@ -480,6 +480,15 @@ footer a:hover{color:var(--ink)}
 <div class="wrap">
   <h2>What you get today</h2>
   <div class="feat" id="feat"></div>
+</div>
+</section>
+
+<section class="band" id="new">
+<div class="wrap">
+  <span class="pill">New in 0.4 · coming next</span>
+  <h2>What's coming next</h2>
+  <p class="lead">Built, tested and documented in the <a href="docs/writing-tests.html">guide</a>; the new device steps (links, permissions, location, settings, clipboard, performance) also pass on an Android emulator in CI. They ship in Tapnaut 0.4.</p>
+  <div class="feat" id="feat-new"></div>
 </div>
 </section>
 
@@ -923,6 +932,59 @@ ${K('steps:')}
   - ${K('launch_app:')} ${S('true')}
   - ${K('check:')} ${S('Resume')}
   - ${K('check_log:')} {${K('text:')} ${S('playback position saved')}, ${K('since:')} ${S('last')}}`},
+{tab:'Deep link, permissions', file:'tests/camera-denied.yaml', pill:'', kind:'New in 0.4 · scripted', title:'Open a screen by link, with the camera denied',
+ text:'Start the app where the user would arrive from an email or a QR code, with a permission already denied, and check the app explains it instead of breaking.',
+ pts:['<code>permissions</code> allows or denies one at a time','<code>location</code> sets a fake GPS position'],
+ code:`${K('name:')} ${S('scan-without-camera')}
+${K('app:')} ${S('com.example.notes')}
+${K('steps:')}
+  - ${K('permissions:')} {${K('camera:')} ${S('deny')}, ${K('location:')} ${S('allow')}}
+  - ${K('location:')} {${K('lat:')} ${S('48.8584')}, ${K('lon:')} ${S('2.2945')}}
+  - ${K('open_link:')} ${S('notes://scan')}            ${C('# straight to the scan screen')}
+  - ${K('check:')} ${S('Camera access is off')}
+  - ${K('open_link:')} ${S('notes://nearby')}
+  - ${K('check:')} ${S('Notes near Paris')}`},
+{tab:'Dark mode and Arabic', file:'tests/dark-arabic.yaml', pill:'', kind:'New in 0.4 · scripted', title:'Dark mode, larger text, right to left',
+ text:'Run the same screen in dark mode, with larger text and in Arabic, and check it still reads well: nothing too small, no missing labels, no low-contrast text.',
+ pts:['Settings are put back when the test ends','<code>check_visual</code> saves a baseline on the first run'],
+ code:`${K('name:')} ${S('home-dark-arabic')}
+${K('app:')} ${S('com.example.shop')}
+${K('steps:')}
+  - ${K('settings:')} {${K('appearance:')} ${S('dark')}, ${K('font_scale:')} ${S('1.3')}, ${K('locale:')} ${S('ar-EG')}}
+  - ${K('check:')} ${S('المتجر')}                       ${C('# the shop, in Arabic')}
+  - ${K('check_accessibility:')} ${S('true')}       ${C('# touch targets, labels, contrast')}
+  - ${K('check_visual:')} ${S('home-dark-arabic')}  ${C('# compared with its baseline')}`},
+{tab:'When the server fails', file:'tests/cart-503.yaml', pill:'', kind:'New in 0.4 · scripted', title:'Fake one error, keep the real backend for the rest',
+ text:'The app\'s test build calls a mock server for the test. A mock step fakes one answer, and every other request goes to your real test backend.',
+ pts:['<code>json</code>, <code>status</code>, <code>delay</code> and <code>times</code>','The report lists every request the server answered'],
+ code:`${K('name:')} ${S('cart-when-the-server-fails')}
+${K('app:')} ${S('com.example.shop')}
+${K('mock_server:')} {${K('port:')} ${S('18766')}, ${K('upstream:')} ${S('"http://127.0.0.1:9000"')}}
+${K('steps:')}
+  - ${K('mock:')} {${K('url:')} ${S('/api/cart')}, ${K('status:')} ${S('503')}, ${K('json:')} {${K('error:')} ${S('maintenance')}}}
+  - ${K('tap:')} ${S('Cart')}
+  - ${K('check:')} ${S('The shop is under maintenance')}
+  - ${K('mock:')} {${K('clear:')} ${S('true')}}
+  - ${K('tap:')} ${S('Try again')}
+  - ${K('check:')} ${S('Your cart')}`},
+{tab:'Face ID, with a retry', file:'tests/face-id-pay.yaml', pill:'', kind:'New in 0.4 · scripted', title:'Pay with Face ID, and survive a slow sync',
+ text:'A wrong face first, then the right one. The sync before it can be slow on CI, so it gets two more tries before the test fails.',
+ pts:['<code>biometric: enroll</code> turns Face ID on (iOS simulators)','<code>check_performance</code> sets limits (Android)'],
+ code:`${K('name:')} ${S('pay-with-face-id')}
+${K('app:')} ${S('com.example.wallet')}
+${K('steps:')}
+  - ${K('retry:')}
+      ${K('times:')} ${S('2')}
+      ${K('steps:')}
+        - ${K('tap:')} ${S('Sync')}
+        - ${K('check:')} ${S('Up to date')}
+  - ${K('biometric:')} ${S('enroll')}
+  - ${K('tap:')} ${S('Pay $12.00')}
+  - ${K('biometric:')} ${S('no_match')}
+  - ${K('check:')} ${S('Face not recognized')}
+  - ${K('tap:')} ${S('Try Face ID again')}
+  - ${K('biometric:')} ${S('match')}
+  - ${K('check:')} ${S('Payment sent')}`},
 {tab:'Website and app', file:'tests/web-to-phone.yaml', pill:'free', kind:'Scripted · browser phone', title:'Send from the website, receive on the phone',
  text:'One of the phones is a browser, so a test covers your web app and your mobile app talking to each other.',
  pts:['Needs <code>pip install "tapnaut[web]"</code>','Browser elements are found by text, label, <code>id</code> or <code>data-testid</code>'],
@@ -1002,6 +1064,17 @@ const ic = {
   play:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3Z"/>',
   multi:'<rect x="2" y="5" width="9" height="15" rx="1.5"/><rect x="13" y="3" width="9" height="15" rx="1.5"/><path d="M6 17h1M17 15h1"/>'
 };
+const featsNew = [
+  ['link','Deep links and permissions','Open the app on any screen with a link, allow or deny the camera or location one at a time, and set a fake GPS position.'],
+  ['moon','Dark mode, text size, language','Run a test in dark mode, with larger text, in another language (right to left included) or in landscape. Everything is put back after.'],
+  ['image','Visual checks','Compare a screen with its saved baseline, ignoring the clock and areas you name. Approve a deliberate change with one command.'],
+  ['access','Accessibility checks','Touch targets too small to hit, controls a screen reader can\'t name, and text with too little contrast, on any screen.'],
+  ['server','Fake backend answers','Make one API return an error, other JSON or a slow reply, and pass everything else to your real test backend.'],
+  ['gauge','Performance numbers','Start time, janky frames and memory in every Android report, with limits that fail the test.'],
+  ['cursor','Inspector and recorder','See the screen and its elements in your browser, with the step for each, and record a test by clicking.'],
+  ['bolt','Faster CI, failures filed','Several devices at once and suites split across CI jobs. Failed tests open a GitHub or Jira issue, or post to Slack.'],
+  ['repeat','Retry blocks, Face ID, clipboard','Repeat, retry and if blocks in scripted tests, Face ID and fingerprints, photos in the gallery and the clipboard.']
+];
 const feats = [
   ['eye','AI goals in plain language','The agent reads the screen\'s buttons and text plus a screenshot, and chooses one action at a time toward your goal.'],
   ['list','Scripted steps, no AI','List taps by the text on screen. Free to run, no API key, same reports. Each step waits for its target to appear.'],
@@ -1013,6 +1086,18 @@ const feats = [
   ['multi','Several phones in one test','Calls and chats between Android, iPhone and browser phones, with retries that tell flaky tests from real failures.'],
   ['lock','Secrets stay secret','Passwords come from environment variables. The AI only sees placeholders, values are typed by the runner and removed from reports.']
 ];
+Object.assign(ic, {
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 8"/>',
+  access:'<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4l-3 6M12 14l3 6"/>',
+  server:'<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>',
+  gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+  cursor:'<path d="M5 3l14 7-6 2-2 6Z"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7Z"/>',
+  repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'
+});
+$('feat-new').innerHTML = featsNew.map(([k,h,p]) => `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
 $('feat').innerHTML = feats.map(([k,h,p]) => `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
 
 /* ---------- pricing ---------- */
