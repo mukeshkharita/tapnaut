@@ -319,9 +319,9 @@ footer a:hover{color:var(--ink)}
   <div>
     <span class="tab">Open source · Android and iPhone</span>
     <h1>Describe the journey. An agent tests your app.</h1>
-    <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, or an iPhone simulator, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
+    <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, or an iPhone or its simulator, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
     <div class="cta"><a class="btn" href="#install">Install</a><a class="btn alt" href="docs/">Read the docs</a><a class="btn alt" href="#demo">See a real run</a></div>
-    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span><span>iPhone and iPad simulators</span><span>Real iPhones (preview)</span></div>
+    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span><span>iPhone and iPad simulators</span><span>Real iPhones</span></div>
   </div>
 
   <div class="stage">
@@ -498,7 +498,7 @@ footer a:hover{color:var(--ink)}
 <div class="wrap">
   <span class="pill">Out now · Tapnaut 0.4</span>
   <h2>New in 0.4</h2>
-  <p class="lead">Get it with <code>pip install --upgrade tapnaut</code>; the <a href="docs/writing-tests.html">guide</a> covers every step, and the <a href="docs/changelog.html">changelog</a> lists every change. The <a href="https://github.com/mukeshkharita/tapnaut-examples">sample apps' tests</a> pass on an Android emulator and the iPhone simulator. Parts marked <b>preview</b> work but have had less testing: real iPhones have been tried on one phone so far, and Jira and Slack only against stand-in servers.</p>
+  <p class="lead">Get it with <code>pip install --upgrade tapnaut</code>; the <a href="docs/writing-tests.html">guide</a> covers every step, and the <a href="docs/changelog.html">changelog</a> lists every change. The <a href="https://github.com/mukeshkharita/tapnaut-examples">sample apps' tests</a> pass on an Android emulator and the iPhone simulator. The iPhone tests pass on a real iPhone too, apart from the steps that need a simulator. Jira and Slack reports are still a <b>preview</b>: tested against stand-in servers, not yet with real accounts.</p>
   <div class="feat" id="feat-new"></div>
 </div>
 </section>
@@ -1097,7 +1097,7 @@ const featsNew = [
   ['cursor','Inspector and recorder','See the screen and its elements in your browser, with the step for each, and record a test by clicking.'],
   ['bolt','Faster CI, failures filed','Several devices at once and suites split across CI jobs. Failed tests open a GitHub issue, or a Jira issue or Slack post (preview).'],
   ['repeat','Retry blocks, Face ID, clipboard','Repeat, retry and if blocks in scripted tests, Face ID and fingerprints, photos in the gallery and the clipboard.'],
-  ['iphone','Real iPhones · preview','Your own iPhone over USB or the same Wi-Fi, signed with your Apple ID once. The same tests; what only a simulator can do says so.'],
+  ['iphone','Real iPhones','Your own iPhone over USB or the same Wi-Fi, signed with your Apple ID once. The same tests; what only a simulator can do says so.'],
   ['liveview','Watch a run live','The phone\'s screen in your browser as the tests run, each step captioned. Pause, tap it yourself, resume.'],
   ['fix','Tests that repair themselves','A button was renamed? --repair finds what it became and keeps the fix only if the whole test then passes. Checks are never repaired.'],
   ['bugcount','Bugs, counted and verified','Each failure filed once with a count and the builds it was seen on; tapnaut bug verify runs it again: reproduced, flaky or not.'],
@@ -1145,7 +1145,7 @@ $('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?
 
 /* ---------- faq ---------- */
 const faqs = [
-  ['Does it work on iPhone and iPad?','Yes, on the iPhone and iPad simulators that come with Xcode, on a Mac or a macOS CI runner: the same test files, scripted steps and exploring. Run <code>tapnaut ios setup</code> once, then add <code>--platform ios</code>. Real iPhones work too, as a preview: sign the helper once with your Apple ID, then run the same tests over USB or Wi-Fi. See the <a href="docs/ios.html">iOS guide</a>.'],
+  ['Does it work on iPhone and iPad?','Yes, on the iPhone and iPad simulators that come with Xcode, on a Mac or a macOS CI runner: the same test files, scripted steps and exploring. Run <code>tapnaut ios setup</code> once, then add <code>--platform ios</code>. Real iPhones work too: sign the helper once with your Apple ID, then run the same tests over USB or Wi-Fi. See the <a href="docs/ios.html">iOS guide</a>.'],
   ['Do I have to write tests first?','No. Run <code>tapnaut explore</code> with your app\'s package name and the agent explores it on its own, then reports what it found with steps to reproduce. Save the routes it found as tests when you want them in CI.'],
   ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s and iOS\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
   ['What does the AI cost?','AI goals call the Claude API with your key, roughly 10 to 25 requests for a first run. Once a run passes, its route is replayed without AI. Scripted steps never call the AI.'],
