@@ -1,8 +1,8 @@
 # Tapnaut
 
-> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapnaut tests your Android app (emulator or device) or iOS app (iPhone/iPad simulator), with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code and Codex (MCP server; `tapnaut init` sets it up).
+> Agentic testing for mobile apps. Write a goal in plain language, or a list of scripted steps, and Tapnaut tests your Android app (emulator or device) or iOS app (iPhone/iPad simulator; real iPhones in preview), with a screenshot of every step. Open source. Works from the terminal, CI, Claude Code and Codex (MCP server; `tapnaut init` sets it up).
 
-Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobile app, find bugs without writing tests, reproduce a UI bug, get screenshots of an app flow, or write end-to-end UI tests. Platforms: Android phones, tablets and emulators; iPhone and iPad simulators on a Mac with Xcode (`tapnaut ios setup` once, then `--platform ios`). Works with native, React Native, Flutter and Kotlin Multiplatform apps. Real iPhones are not supported yet.
+Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobile app, find bugs without writing tests, reproduce a UI bug, get screenshots of an app flow, or write end-to-end UI tests. Platforms: Android phones, tablets and emulators; iPhone and iPad simulators on a Mac with Xcode (`tapnaut ios setup` once, then `--platform ios`). Works with native, React Native, Flutter and Kotlin Multiplatform apps. Real iPhones work as a preview (signed once with an Apple ID; see Device steps). Current version: 0.4.0.
 
 ## Install
 
@@ -22,6 +22,7 @@ Use Tapnaut when a user wants to test, QA, verify, smoke-test or explore a mobil
 - `save_test`: save a passing goal as a test file
 - `list_heals`, `approve_heal`, `reject_heal`: review routes proposed after the app changed
 - `explore_app`: explore the app with no test files (optional `focus`); returns findings by severity with steps to reproduce
+- `look`, `do_steps`, `save_steps`, `end_session`: drive the app live a few steps at a time, and save what worked as a test
 
 ## Explore (no test files)
 
@@ -60,7 +61,7 @@ Beyond tap, type, swipe and check, scripted steps drive the phone around the app
 - Notifications: `notification: {check: "Alice is calling"}`, `notification: {tap: Answer, text: ...}`, inline reply with `type:`, `notification: {open: true, text: ...}`, `check_notification_absent`; `push` (iOS simulator)
 - Lock screen: `lock`, `check_locked: true|false`, `wake`, `unlock` (a PIN on real phones); `lock: {idle: true}` for Doze
 - Lifecycle: `home`, `open_recents`, `stop_app` (swipe away; `{force: true}` to force-stop), `kill_app` (process death), `long_press`
-- Network (Android): `network: off|on|normal`, `{wifi: off}`, `{data: off}`, `{speed: edge, delay: 300, jitter: 50, loss: 5}`
+- Network (Android; on iOS simulators off, delay, speed and loss apply through the test's `mock_server`): `network: off|on|normal`, `{wifi: off}`, `{data: off}`, `{speed: edge, delay: 300, jitter: 50, loss: 5}`
 - Video: `check_moving`, `check_still`, `check_not_blank` (frozen, paused or black video)
 - Logs: `check_log: {text: ..., tag: ..., level: ..., since: last}`, `check_log_absent`
 - Backend: `request` (with `save:` for later `${name}` use) and `check_request` (status, `json_path`, `equals`, `pattern`, `count`); only localhost and `--allow-host` hosts
@@ -69,7 +70,7 @@ Beyond tap, type, swipe and check, scripted steps drive the phone around the app
 - Settings, put back after the test: `settings: {appearance: dark, font_scale: 1.3, locale: ar-EG, orientation: landscape}`
 - Inputs: `add_media: [photo.jpg]` (gallery), `clipboard: text`, `check_clipboard`, `biometric: match|no_match|enroll`
 - Fake backend answers: `mock_server: {port, upstream}` on the test, then `mock: {url: /api/cart, status: 500}` (or `json`, `delay`)
-- Checks: `check_visual: cart` (saved baseline; `tapnaut baselines approve`), `check_accessibility: true` (touch targets, labels, contrast), `check_performance: {start_ms, janky_percent, memory_mb}` (Android)
+- Checks: `check_visual: cart` (saved baseline; `tapnaut baselines approve`), `check_accessibility: true` (touch targets, labels, contrast), `check_performance: {start_ms, janky_percent, memory_mb}` (Android; iOS simulators: start_ms, memory_mb, cpu_percent)
 - Flow control: `repeat: {times, steps}`, `retry: {times, steps}`, `if: {visible, then}`
 - `tapnaut run --retries 1` reruns failures and reports flaky tests separately; `--parallel DEV1,DEV2` and `--shard I/N` for speed; `--report-to github:OWNER/REPO|jira:KEY|slack` files failures
 - `tapnaut inspect`: the screen and its elements in a browser, and a recorder that writes the test

@@ -164,7 +164,8 @@ this repository (Security tab → Report a vulnerability). We aim to reply withi
 <p><strong>Supply chain and CI</strong>
 - CI runs with read-only repository permissions and audits dependencies for known vulnerabilities.
 - GitHub Actions are pinned to commit SHAs, and Dependabot proposes updates weekly.
-- Releases are built in CI with signed build provenance and published with PyPI trusted publishing.
+- Releases are built in CI and published with PyPI trusted publishing. Builds also get signed GitHub
+  build provenance when the repository is public.
 - No telemetry: Tapnaut sends nothing anywhere except AI requests in AI mode.</p>
 <h2 id="known-gaps-planned">Known gaps (planned)</h2>
 <ul>

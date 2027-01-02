@@ -73,18 +73,63 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
 <div class="wrap"><nav class="side" aria-label="Documentation"><details class="pages" open><summary>Pages</summary><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="writing-tests.html">Writing tests</a><a href="explore.html">Exploring an app</a><a href="logging-in.html">Logging in</a><a href="ios.html">iPhone and iPad</a><a href="web.html">Browser phones</a><a href="cli.html">Command line</a><a href="agents-and-mcp.html">Coding agents and MCP</a><a href="codex.html">Codex</a><a href="ci.html">CI</a><a href="how-it-works.html">How it works</a><a href="configuration.html">Configuration</a><a href="reports.html">Reports</a><a href="troubleshooting.html">Troubleshooting</a><a href="enterprise.html">Enterprise</a><a href="security.html">Security</a><a href="changelog.html" class=on aria-current=page>Changelog</a></details></nav>
 <main id="content"><h1 id="changelog">Changelog</h1>
 <p>All notable changes are listed here. Versions follow <a href="https://semver.org">semantic versioning</a>.</p>
-<h2 id="unreleased">Unreleased</h2>
+<h2 id="040-2026-12-31">0.4.0 (2026-12-31)</h2>
+<p>Testing beyond taps and checks: deep links, permissions, location and phone settings; visual,
+accessibility, usability and performance checks; faked backend answers; repeat, retry and if
+blocks; stress, pinch and filmstrips. Running and fixing tests: several devices at once, failures
+filed to GitHub, Jira or Slack, tests that repair themselves after a renamed button, bugs counted
+and verified, a live view of the run, an inspector and recorder, and MCP tools for coding agents to
+drive the app step by step. Real iPhones as a preview. 0.3.1 was never published: its README
+pictures are in this release.</p>
 <h3 id="changed">Changed</h3>
 <ul>
-<li><strong><code>type</code> replaces what the field holds</strong> (a saved email, a server address), as other tools do.
-  Add <code>append: true</code> to add to it, as before (#68).</li>
+<li>
+<p>The PyPI page shows pictures: the agent finding a bug in the sample shop, screenshots from real
+  runs on Android and iPhone, and an exploration report.</p>
+</li>
+<li>
+<p><strong><code>type</code> replaces what the field holds</strong> (a saved email, a server address), as other tools do.
+  Add <code>append: true</code> to add to it, as before (#68).</p>
+</li>
 </ul>
 <h3 id="fixed">Fixed</h3>
 <ul>
-<li>Android: a notification reply is confirmed: the helper waits until the app's receiver has run,
-  sends once more if it never did, and fails the step if the reply still didn't arrive (it used to
+<li>Real iPhones: apps open with Xcode 27's <code>devicectl</code>; every test ended with "Missing expected argument
+  '--device'". A phone that was in dark mode goes back to it after a test that changed it.
+  <code>lock</code> locks the phone (it opened Siri), <code>check_clipboard</code> reads the clipboard (it was always empty),
+  <code>settings: {locale: ...}</code> starts the app in that language, a <code>notification</code> step opens the notification
+  (it showed the widgets), and <code>unlock</code> and <code>network</code> say what they can't do.</li>
+<li>Macs with Python from python.org: <code>--report-to</code>, <code>request</code> steps and the iOS demo's download failed
+  with CERTIFICATE_VERIFY_FAILED; the Mac's own certificates are used when Python has none.</li>
+<li><code>--report-to jira</code> works with Jira Cloud, which removed the search it used; Jira Data Center still
+  works.</li>
+<li>Android: the system's fingerprint / face prompt is read, so tests can check it and tap its buttons;
+  it was a blank screen. A check on a blank screen names the window in front on Android 16 too.</li>
+<li>Android: a notification reply is confirmed: the helper sends it as the notification shade does,
+  waits until the app's receiver has run, and fails the step if it hasn't after 30 s (it used to
   pass while the app never got it) (#77). A check that read a blank screen says why: the display's
   state, the window in front, the lock screen (#78).</li>
+<li>Android: <code>pinch</code> keeps the fingers far enough apart for apps to notice: Android ignores a pinch
+  under 27 mm, so most did nothing. Scales above about 2 take several pinches.</li>
+<li>iOS: <code>network: {delay: 2000}</code> and the like work with a test's <code>mock_server</code>; they stopped the test
+  with an error.</li>
+<li>iOS: <code>check_accessibility</code> and <code>check_ux</code> judge only what can be seen, not the screen behind a sheet.
+  Scroll bars and toolbars, which a real iPhone names for VoiceOver, no longer count as low-contrast text.</li>
+<li>iOS: <code>permissions</code> also answers a question already on screen that says "would like to access", and
+  the app keeps running then.</li>
+<li>iOS: a run's first test measures the app's start time (<code>start_ms</code>) too: Tapnaut's helper, slow to start,
+  now starts before the app.</li>
+<li>Waiting for a check sees greyed-out buttons too: it waited out its whole timeout before passing.</li>
+<li><code>tapnaut inspect</code> records a tap on an iOS row, and says so when a tap can't be recorded.</li>
+<li><code>tapnaut run --live</code> leaves the test more time on a phone whose screenshots are slow.</li>
+<li><code>tapnaut[ocr]</code> installs on Python 3.13 too: it uses RapidOCR's current package (<code>rapidocr</code>).</li>
+<li>Pillow 13.1 or later, which fixes known vulnerabilities (CVE-2026-137940 and others).</li>
+<li><code>mock_server</code> passes real answers on as the backend sent them: images and files were turned into
+  text, and the content type, cookies and other headers were lost.</li>
+<li><code>tapnaut bug verify</code> says <code>inconclusive</code> (exit code 2) when the test couldn't run or failed another
+  way; it said "not reproduced".</li>
+<li><code>check_accessibility</code> and exploring don't report a row that is only partly scrolled into view as too
+  small or unnamed.</li>
 <li>iOS: <code>open_link</code> answers iOS's "Open in …?" question instead of leaving it on screen (#64).</li>
 <li><code>tapnaut demo --bug</code> claims the planted bug only when the cart total check failed; any other
   failure is reported as an error (#65).</li>
@@ -134,12 +179,6 @@ table{border-collapse:collapse;display:block;overflow-x:auto} th,td{border:1px s
   duplicates), or a summary in a Slack channel (#61).</li>
 <li><code>tapnaut run --parallel DEV1,DEV2</code>: tests at the same time, one per device; <code>--shard I/N</code> splits a
   suite across CI jobs (#51).</li>
-</ul>
-<h2 id="031-2026-12-31">0.3.1 (2026-12-31)</h2>
-<h3 id="changed_1">Changed</h3>
-<ul>
-<li>The PyPI page shows pictures: the agent finding a bug in the sample shop, screenshots from real
-  runs on Android and iPhone, and an exploration report. No changes to how Tapnaut works.</li>
 </ul>
 <h2 id="030-2026-12-28">0.3.0 (2026-12-28)</h2>
 <p>Device steps for calling, messaging and media apps (notifications, lock screen, lifecycle, network,
@@ -325,7 +364,7 @@ published to PyPI; its fixes (below) are in this release.</p>
 <p>The project is now called <strong>Tapnaut</strong> (it was Tapwright during development): the package, the
 <code>tapnaut</code> command, <code>TAPNAUT_*</code> environment variables, the <code>.tapnaut/</code> folder and the on-device
 helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
-<h3 id="changed_2">Changed</h3>
+<h3 id="changed_1">Changed</h3>
 <ul>
 <li>Faster runs:</li>
 <li>Videos are kept for failed tests only by default (<code>--video always</code> keeps every test's). A passed
@@ -389,7 +428,7 @@ helper (<code>dev.tapnaut.helper</code>) all use the new name.</p>
 <li>Documentation in <code>docs/</code>, an MIT licence, a release workflow with signed build provenance,
   Dependabot, and GitHub Actions pinned to commit SHAs.</li>
 </ul>
-<h3 id="changed_3">Changed</h3>
+<h3 id="changed_2">Changed</h3>
 <ul>
 <li>Waits and timeouts are measured in real seconds.</li>
 <li>Screen reads take one adb call when the helper isn't available.</li>

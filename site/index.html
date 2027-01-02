@@ -321,7 +321,7 @@ footer a:hover{color:var(--ink)}
     <h1>Describe the journey. An agent tests your app.</h1>
     <p class="lead">Write what a user is trying to do in plain language. Tapnaut's AI agent reads the screen, taps, types and checks the results on an Android emulator or phone, or an iPhone simulator, and gives you a screenshot of every step. It works from your terminal, your CI, and inside Claude Code and Codex.</p>
     <div class="cta"><a class="btn" href="#install">Install</a><a class="btn alt" href="docs/">Read the docs</a><a class="btn alt" href="#demo">See a real run</a></div>
-    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span><span>iPhone and iPad simulators</span></div>
+    <div class="plats"><span>Claude Code</span><span>Codex</span><span>GitHub Actions</span><span>Android emulators and devices</span><span>iPhone and iPad simulators</span><span>Real iPhones (preview)</span></div>
   </div>
 
   <div class="stage">
@@ -496,9 +496,9 @@ footer a:hover{color:var(--ink)}
 
 <section class="band" id="new">
 <div class="wrap">
-  <span class="pill">New in 0.4 · coming next</span>
-  <h2>What's coming next</h2>
-  <p class="lead">Built, tested and documented in the <a href="docs/writing-tests.html">guide</a>, shipping in Tapnaut 0.4. Links, permissions, location, settings and the clipboard pass on an Android emulator and the iPhone simulator, and stress, pinch and filmstrips on Android, in the <a href="https://github.com/mukeshkharita/tapnaut-examples">sample apps' CI</a>. Cards marked <b>preview</b> haven't been tried on a device yet.</p>
+  <span class="pill">Out now · Tapnaut 0.4</span>
+  <h2>New in 0.4</h2>
+  <p class="lead">Get it with <code>pip install --upgrade tapnaut</code>; the <a href="docs/writing-tests.html">guide</a> covers every step, and the <a href="docs/changelog.html">changelog</a> lists every change. The <a href="https://github.com/mukeshkharita/tapnaut-examples">sample apps' tests</a> pass on an Android emulator and the iPhone simulator. Parts marked <b>preview</b> work but have had less testing: real iPhones have been tried on one phone so far, and Jira and Slack only against stand-in servers.</p>
   <div class="feat" id="feat-new"></div>
 </div>
 </section>
@@ -742,7 +742,7 @@ const rw = [
   ['Notifications','Check one shows or is gone, tap its buttons ("Answer"), reply inline, or open the app from it. On iOS, send a push to the simulator.'],
   ['Lock screen','Lock the phone, check a full-screen incoming call shows over the lock screen, wake and unlock. Doze too.'],
   ['App lifecycle','Home, recent apps, swipe the app away, kill its process as low memory would, long-press menus.'],
-  ['Network','Airplane mode, Wi-Fi or mobile data off, slow (edge, 3G), delay, jitter and packet loss. Android only: an iOS simulator shares the Mac\'s network.'],
+  ['Network','Airplane mode, Wi-Fi or mobile data off, slow (edge, 3G), delay, jitter and packet loss. On iOS simulators, off, delay, speed and loss apply to the app\'s calls through the test\'s mock server.'],
   ['Video','<code>check_moving</code>, <code>check_still</code> and <code>check_not_blank</code> catch frozen, paused and black video, with the frames in the report.'],
   ['Logs and backend','Check the app\'s log for a line, or that a crash line never appears. Call your backend and check its JSON, then use saved values in later steps.'],
   ['Several phones','Android, iPhone and browser phones in one test, each with its own build. A built-in TURN relay lets calls between emulators connect.'],
@@ -988,7 +988,7 @@ ${K('steps:')}
   - ${K('check:')} ${S('Your cart')}`},
 {tab:'Face ID, with a retry', file:'tests/face-id-pay.yaml', pill:'', kind:'New in 0.4 · scripted', title:'Pay with Face ID, and survive a slow sync',
  text:'A wrong face first, then the right one. The sync before it can be slow on CI, so it gets two more tries before the test fails.',
- pts:['<code>biometric: enroll</code> turns Face ID on (iOS simulators)','<code>check_performance</code> sets limits (Android)'],
+ pts:['<code>biometric: enroll</code> turns Face ID on (iOS simulators)','<code>check_performance</code> sets limits on start time and memory'],
  code:`${K('name:')} ${S('pay-with-face-id')}
 ${K('app:')} ${S('com.example.wallet')}
 ${K('steps:')}
@@ -1054,7 +1054,11 @@ const tools = [
   ['describe_screen','What is on the device right now'],
   ['save_test','Keep a passing flow as a test file'],
   ['list_heals','Routes proposed after the app changed'],
-  ['explore_app','Explore the app with no tests and report what it found']
+  ['explore_app','Explore the app with no tests and report what it found'],
+  ['look','See the screen while driving the app live'],
+  ['do_steps','Run a few steps at a time, then look again'],
+  ['save_steps','Keep the steps that worked as a test file'],
+  ['end_session','Finish the live session']
 ];
 $('tools').innerHTML = tools.map(([n,d]) => `<div><code>${n}</code>${d}</div>`).join('');
 
@@ -1091,14 +1095,14 @@ const featsNew = [
   ['server','Fake backend answers','Make one API return an error, other JSON or a slow reply, and pass everything else to your real test backend.'],
   ['gauge','Performance numbers','Start time, janky frames and memory in Android reports; start time, memory and CPU on iOS simulators. Limits fail the test.'],
   ['cursor','Inspector and recorder','See the screen and its elements in your browser, with the step for each, and record a test by clicking.'],
-  ['bolt','Faster CI, failures filed','Several devices at once and suites split across CI jobs. Failed tests open a GitHub or Jira issue, or post to Slack.'],
+  ['bolt','Faster CI, failures filed','Several devices at once and suites split across CI jobs. Failed tests open a GitHub issue, or a Jira issue or Slack post (preview).'],
   ['repeat','Retry blocks, Face ID, clipboard','Repeat, retry and if blocks in scripted tests, Face ID and fingerprints, photos in the gallery and the clipboard.'],
   ['iphone','Real iPhones · preview','Your own iPhone over USB or the same Wi-Fi, signed with your Apple ID once. The same tests; what only a simulator can do says so.'],
-  ['liveview','Watch a run live · preview','The phone\'s screen in your browser as the tests run, each step captioned. Pause, tap it yourself, resume.'],
-  ['fix','Tests that repair themselves · preview','A button was renamed? --repair finds what it became and keeps the fix only if the whole test then passes. Checks are never repaired.'],
-  ['bugcount','Bugs, counted and verified · preview','Each failure filed once with a count and the builds it was seen on; tapnaut bug verify runs it again: reproduced, flaky or not.'],
+  ['liveview','Watch a run live','The phone\'s screen in your browser as the tests run, each step captioned. Pause, tap it yourself, resume.'],
+  ['fix','Tests that repair themselves','A button was renamed? --repair finds what it became and keeps the fix only if the whole test then passes. Checks are never repaired.'],
+  ['bugcount','Bugs, counted and verified','Each failure filed once with a count and the builds it was seen on; tapnaut bug verify runs it again: reproduced, flaky or not.'],
   ['stress','Stress and usability','Send the app to the background, rotate it, relaunch it, double-tap; check the screen for too many choices, buttons out of thumb reach, cut-off text, dead ends.'],
-  ['agent','Agents drive the app live · preview','Claude Code and other agents look at the screen, run a few steps at a time over MCP, and save what worked as a test. Also: pinch, filmstrips, and text read from the picture (OCR).']
+  ['agent','Agents drive the app live','Claude Code and other agents look at the screen, run a few steps at a time over MCP, and save what worked as a test. Also: pinch, filmstrips, and text read from the picture (OCR).']
 ];
 const feats = [
   ['eye','AI goals in plain language','The agent reads the screen\'s buttons and text plus a screenshot, and chooses one action at a time toward your goal.'],
@@ -1141,7 +1145,7 @@ $('plans').innerHTML = plans.map(([n,p,d,f,hi,c,href]) => `<div class="plan${hi?
 
 /* ---------- faq ---------- */
 const faqs = [
-  ['Does it work on iPhone and iPad?','Yes, on the iPhone and iPad simulators that come with Xcode, on a Mac or a macOS CI runner: the same test files, scripted steps and exploring. Run <code>tapnaut ios setup</code> once, then add <code>--platform ios</code>. Real iPhones are planned. See the <a href="docs/ios.html">iOS guide</a>.'],
+  ['Does it work on iPhone and iPad?','Yes, on the iPhone and iPad simulators that come with Xcode, on a Mac or a macOS CI runner: the same test files, scripted steps and exploring. Run <code>tapnaut ios setup</code> once, then add <code>--platform ios</code>. Real iPhones work too, as a preview: sign the helper once with your Apple ID, then run the same tests over USB or Wi-Fi. See the <a href="docs/ios.html">iOS guide</a>.'],
   ['Do I have to write tests first?','No. Run <code>tapnaut explore</code> with your app\'s package name and the agent explores it on its own, then reports what it found with steps to reproduce. Save the routes it found as tests when you want them in CI.'],
   ['Do I need to change my app?','No. Tapnaut drives the app through Android\'s and iOS\'s accessibility and input layers, the way a person or a screen reader would. Good accessibility labels make tests clearer, and help your users too.'],
   ['What does the AI cost?','AI goals call the Claude API with your key, roughly 10 to 25 requests for a first run. Once a run passes, its route is replayed without AI. Scripted steps never call the AI.'],

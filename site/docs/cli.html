@@ -288,10 +288,12 @@ The same failure seen again, with other numbers, times or ids in it, is the same
 and the app versions and devices it was seen on.</p>
 <pre><code class="language-bash">tapnaut bug list                       # newest first: id, times seen, what failed
 tapnaut bug show 3fa9c2                # the bug's page: what failed, the steps, the latest report
-tapnaut bug verify 3fa9c2 --times 3    # run its test again: reproduced, flaky or not reproduced
+tapnaut bug verify 3fa9c2 --times 3    # run its test again: reproduced, flaky, not reproduced or inconclusive
 tapnaut bug export 3fa9c2              # a zip of the page and the latest report (no video)
 </code></pre>
-<p><code>verify</code> takes <code>--device</code>, <code>--platform</code> and <code>--app-file</code>, as <code>tapnaut run</code> does. The bug's page
+<p><code>not reproduced</code> means every run passed. When none failed this way but some couldn't run (no device,
+the app isn't installed) or failed another way, it says <code>inconclusive</code> and exits with 2.
+<code>verify</code> takes <code>--device</code>, <code>--platform</code> and <code>--app-file</code>, as <code>tapnaut run</code> does. The bug's page
 holds only the report's own text, from which secret values were already removed. To open issues in
 GitHub or Jira, use <code>tapnaut run --report-to</code>, which doesn't open a second issue for a failure that
 already has one.</p>

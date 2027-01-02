@@ -405,7 +405,7 @@ There are two kinds: <strong>scripted steps</strong>, which need no AI, and <str
 <tr>
 <td><code>check_accessibility</code></td>
 <td><code>check_accessibility: true</code></td>
-<td>Passes when this screen has no accessibility problems: touch targets smaller than 48 dp (Android), 44 pt (iOS) or 24 px (browser); controls a screen reader can't name; two controls with the same name; text with contrast under 4.5:1 (estimated from the screenshot). Narrow it: <code>{rules: [touch_target, label], ignore: [Close]}</code></td>
+<td>Passes when this screen has no accessibility problems: touch targets smaller than 48 dp (Android), 44 pt (iOS) or 24 px (browser); controls a screen reader can't name; two controls with the same name; text with contrast under 4.5:1 (estimated from the screenshot). A control partly scrolled out of view isn't judged on its size or name: scroll to it first. Narrow it: <code>{rules: [touch_target, label], ignore: [Close]}</code></td>
 </tr>
 <tr>
 <td><code>check_visual</code></td>
@@ -601,7 +601,7 @@ steps:
   - tap: PLAY
   - check: Level 1
 </code></pre>
-<p>Needs <code>pip install "tapnaut[ocr]"</code> (RapidOCR, about 20 MB). Text read from a picture can be wrong
+<p>Needs <code>pip install "tapnaut[ocr]"</code> (RapidOCR, its models included). Text read from a picture can be wrong
 on small or fancy fonts: prefer the app's own labels where it has them.</p>
 <h3 id="faking-the-backend-mock_server-and-mock">Faking the backend: mock_server and mock</h3>
 <p>Point the app's test build at a mock server for the test; it fakes only what a <code>mock</code> step names, and
@@ -625,6 +625,7 @@ steps:
 <li>The server listens on 127.0.0.1 (an Android emulator reaches it as 10.0.2.2) only while the test
   runs, and passes requests on only to localhost and <code>--allow-host</code> hosts. HTTPS apps need a test
   build that may call it over plain HTTP, as with the test backend.</li>
+<li>Real answers reach the app as the backend sent them (images, cookies, redirects), up to 50 MB.</li>
 <li>The report lists every request it answered.</li>
 </ul>
 <h3 id="log-checks">Log checks</h3>
@@ -653,8 +654,9 @@ messages (FCM) until it's opened again, so a test of a call to a closed app woul
 app is fine. <code>stop_app: true</code> closes it the way users do, which doesn't. iOS has no stopped state.</p>
 <h3 id="device-steps-limits">Device steps: limits</h3>
 <ul>
-<li><code>network</code> on iOS simulators isn't possible: a simulator shares the Mac's network (Apple's Network
-  Link Conditioner slows the whole Mac). Tapnaut stops the test with an error that says so.</li>
+<li><code>network</code> on iOS simulators applies only to the app's calls that go through the test's <code>mock_server</code>:
+  a simulator shares the Mac's network, so the rest of its traffic can't be changed. Without a
+  <code>mock_server</code>, Tapnaut stops the test with an error that says so.</li>
 <li><code>network: {loss: 5}</code> uses the kernel's <code>netem</code>, which needs root: emulator images without Google
   Play after <code>adb root</code>. Elsewhere Tapnaut stops with an error that says so.</li>
 <li><code>network: {delay, speed}</code> needs an emulator; on a real phone, only <code>off</code>/<code>on</code> and Wi-Fi/data work.</li>

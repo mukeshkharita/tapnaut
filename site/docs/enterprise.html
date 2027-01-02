@@ -152,8 +152,9 @@ There is no Tapnaut service in the loop, no account, and no telemetry.</p>
   updates for Python packages and GitHub Actions.</li>
 <li>GitHub Actions are pinned to commit SHAs; workflows use read-only tokens unless they publish.</li>
 <li>The device helper is built from source in CI (no prebuilt binaries in the repository).</li>
-<li>Releases are built in CI with signed build provenance (<code>gh attestation verify</code>) and published
-  to PyPI with trusted publishing (no long-lived tokens).</li>
+<li>Releases are built in CI and published to PyPI with trusted publishing (no long-lived tokens).
+  When the repository is public, builds also get signed GitHub build provenance
+  (<code>gh attestation verify</code>).</li>
 </ul>
 <h2 id="licence-versions-and-support">Licence, versions and support</h2>
 <ul>
