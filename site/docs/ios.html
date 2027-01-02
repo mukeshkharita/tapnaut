@@ -230,10 +230,13 @@ next to <code>checkout.json</code>), since the same goal takes different taps on
   again before each test when you give <code>--app-file</code>. Without it, the app keeps its data between tests.</li>
 <li><strong>What needs a simulator:</strong> fake push (<code>push:</code>), a fake <code>location</code>, setting <code>permissions</code> from
   outside (a test on an iPhone answers the app's question instead; a <code>permissions</code> step answers one
-  already on screen), <code>font_scale</code>, Face ID (<code>biometric</code>), <code>add_media</code>, the app's log (<code>check_log</code>)
+  already on screen), <code>network</code> steps and <code>mock_server</code>, <code>font_scale</code>, Face ID (<code>biometric</code>), <code>add_media</code>, the app's log (<code>check_log</code>)
   and video recording. Those steps fail with a message saying so. Dark mode, rotation, language,
   links and the clipboard work.</li>
-<li>No passcode is typed: use a test phone with no passcode, or unlock it yourself.</li>
+<li>No passcode is typed: use a test phone with no passcode, or unlock it yourself. A <code>lock</code> step leaves a
+  phone that has one locked, and the steps after it fail.</li>
+<li><strong>Clipboard:</strong> iOS gives it only to the app in front, so a <code>clipboard</code> or <code>check_clipboard</code> step shows
+  the helper app for a moment, then goes back to yours.</li>
 </ul>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>
